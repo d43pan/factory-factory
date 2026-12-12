@@ -1,0 +1,15 @@
+# Install: cp scout/factory-scout-review.service ~/.config/systemd/user/ && systemctl --user daemon-reload
+#          && systemctl --user enable --now factory-scout-review
+[Unit]
+Description=Factory Factory scout review page (tailnet only, :8199)
+After=network-online.target
+
+[Service]
+WorkingDirectory=/home/matt/development/factory-factory
+Environment=PATH=/home/matt/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 /home/matt/development/factory-factory/scout/review_server.py
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target
