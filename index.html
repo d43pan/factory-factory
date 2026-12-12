@@ -83,7 +83,8 @@
     <div>
       <span class="k">Or let your agent interview you</span>
       <h3>Install Factory Factory as a skill</h3>
-      <p>It looks at the project you're in for work that repeats, runs the Hammer Test honestly (sometimes the answer is: just buy a hammer), designs the factory in 13 parts from the nearest pattern below, checks it, and can scaffold a runnable skeleton with a ledger, a quality gate, budget caps and a kill switch. It asks multiple-choice questions; you pick.</p>
+      <p>Point it at one project, several, or everything you've done. With your permission it also reads your past requests to coding agents (Claude Code, Codex, OpenCode, Gemini CLI, Aider) to find the work you keep repeating. It runs the Hammer Test honestly (sometimes the answer is: just buy a hammer), goes and finds how other people make the same thing so you can learn from or copy them, with links to the originals, designs the factory in 13 parts from the nearest pattern below, and can scaffold a runnable skeleton with a ledger, a quality gate, budget caps and a kill switch. It asks multiple-choice questions; you pick. Everything it reads stays on your machine.</p>
+      <p class="try">Try: <em>“Look at everything I've done, turn the recurring parts into a factory, and find how others do it so I can learn or copy from them.”</em></p>
     </div>
     <div class="install-steps">
       <p><b>Claude Code</b></p>
@@ -91,7 +92,9 @@
       <p>On an older Claude Code: <code>claude plugin marketplace add d43pan/factory-factory</code>, then <code>claude plugin install factory-factory@factory-factory</code>.</p>
       <p>Then, in your project: <code>/factory-factory turn our weekly release notes into a factory</code></p>
       <p><b>Claude.ai</b>: download <a id="skill-zip" href="https://github.com/d43pan/factory-factory/releases/download/skill-latest/factory-factory-skill.zip">factory-factory-skill.zip</a>, then <em>Customize → Skills → Upload a skill</em>.</p>
-      <p><b>Other agents</b>: copy <a id="skill-folder" href="https://github.com/d43pan/factory-factory/tree/main/plugin/skills/factory-factory"><code>plugin/skills/factory-factory/</code></a> into your agent's skills folder.</p>
+      <p><b>Codex, OpenCode, and every other agent on this machine</b>, in one go:</p>
+      <pre><code>curl -fsSL https://raw.githubusercontent.com/d43pan/factory-factory/main/install.sh | sh</code></pre>
+      <p>It installs into <code>~/.agents/skills</code> (the shared folder several agents read) and into the skills folder of each agent it finds: Claude Code, Codex, OpenCode. Add <code>--project</code> to install into the current repo instead. Any other agent: copy <a id="skill-folder" href="https://github.com/d43pan/factory-factory/tree/main/plugin/skills/factory-factory"><code>plugin/skills/factory-factory/</code></a> into its skills folder.</p>
     </div>
   </div>
   <div class="builder">

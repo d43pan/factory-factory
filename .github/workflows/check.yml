@@ -16,4 +16,5 @@ jobs:
       - run: python3 scripts/check.py
       - run: node --check app.js
       - run: python3 scripts/build_skill.py --check
-      - run: python3 -m py_compile plugin/skills/factory-factory/scripts/foreman.py plugin/skills/factory-factory/scripts/scaffold.py
+      - run: python3 -m py_compile plugin/skills/factory-factory/scripts/foreman.py plugin/skills/factory-factory/scripts/scaffold.py plugin/skills/factory-factory/scripts/harvest.py
+      - run: sh -n install.sh

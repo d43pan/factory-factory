@@ -23,6 +23,20 @@ skeleton (foreman, station stubs, quality gate, ledger, budget caps, STOP-file k
 /plugin install factory-factory --marketplace d43pan/factory-factory
 ```
 
+Codex, OpenCode and any agent that reads `~/.agents/skills` (all of them found on the machine, in one go):
+
+```
+curl -fsSL https://raw.githubusercontent.com/d43pan/factory-factory/main/install.sh | sh
+```
+
+`--project` installs into the current repo's `.agents/skills` and `.claude/skills` instead; `--only codex,opencode`
+limits it; `--uninstall` removes it. Checked here: Codex reads `.agents/skills`; OpenCode and Claude Code read
+`.claude/skills`.
+
+It works on one project, several, or everything: `scripts/harvest.py` reads git history and, with permission,
+agent session histories (Claude Code, Codex, OpenCode; Gemini CLI, Aider and shell best-effort), locally and
+read-only, and the skill turns the recurring work into a factory and looks up how others do the same thing.
+
 Older Claude Code: `claude plugin marketplace add d43pan/factory-factory`, then
 `claude plugin install factory-factory@factory-factory`. Claude.ai: upload
 [factory-factory-skill.zip](https://github.com/d43pan/factory-factory/releases/download/skill-latest/factory-factory-skill.zip)
