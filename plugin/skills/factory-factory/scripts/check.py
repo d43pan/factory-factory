@@ -58,6 +58,38 @@ def check_files(paths: list[str]) -> int:
     return 1 if bad else 0
 
 
+HAMMER_FIELDS = ("slug", "name", "url", "credit", "what", "instead_of", "outgrow", "added")
+
+
+def check_hammers(slugs: set) -> dict[str, list[str]]:
+    """hammers/index.json: single tools that do the job when the Hammer Test says you don't need a factory."""
+    f = PATTERNS.parent / "hammers" / "index.json"
+    if not f.exists():
+        return {}
+    try:
+        hammers = json.loads(f.read_text(encoding="utf-8"))
+    except ValueError as e:
+        return {"hammers/index.json": [str(e)]}
+    problems, seen = {}, set()
+    for i, h in enumerate(hammers):
+        errs = [f"missing field `{k}`" for k in HAMMER_FIELDS if not h.get(k)]
+        if h.get("slug") in seen:
+            errs.append("duplicate slug")
+        seen.add(h.get("slug"))
+        if h.get("slug") and not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", h["slug"]):
+            errs.append("slug must be lowercase-with-dashes")
+        if h.get("url") and not str(h["url"]).startswith("https://"):
+            errs.append("url must be an https:// link to the original")
+        for s in h.get("instead_of") or []:
+            if s not in slugs:
+                errs.append(f"instead_of `{s}` isn't a pattern in the catalog")
+        if len(h.get("what", "")) > 240:
+            errs.append("what is over 240 characters")
+        if errs:
+            problems[f"hammers/index.json entry {i + 1} ({h.get('slug', '?')})"] = errs
+    return problems
+
+
 def main() -> int:
     if len(sys.argv) > 1:
         return check_files(sys.argv[1:])
@@ -102,6 +134,8 @@ def main() -> int:
         if errs:
             problems[f"patterns/{path.name}"] = errs
 
+    problems.update(check_hammers({e.get("slug") for e in catalog}))
+
     if problems:
         for where, errs in problems.items():
             print(where)
@@ -109,7 +143,8 @@ def main() -> int:
                 print(f"  - {e}")
         print(f"\n{sum(len(e) for e in problems.values())} problem(s).")
         return 1
-    print(f"ok: {len(catalog)} patterns")
+    nh = len(json.loads((PATTERNS.parent / "hammers" / "index.json").read_text())) if (PATTERNS.parent / "hammers" / "index.json").exists() else 0
+    print(f"ok: {len(catalog)} patterns, {nh} hammers")
     return 0
 
 
