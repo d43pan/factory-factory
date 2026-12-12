@@ -201,6 +201,55 @@ def src_web(days: int, notes: list) -> list[dict]:
     return out
 
 
+def page_text(u: str) -> str:
+    """Readable text of an ordinary web page (never LinkedIn: its terms forbid scraping)."""
+    if "linkedin.com" in u:
+        return ""
+    try:
+        req = urllib.request.Request(u, headers={"User-Agent": UA, "Accept": "text/html,text/plain"})
+        with urllib.request.urlopen(req, timeout=25) as r:
+            if "html" not in r.headers.get("Content-Type", "") and "text" not in r.headers.get("Content-Type", ""):
+                return ""
+            raw = r.read(2_000_000).decode("utf-8", errors="replace")
+    except (urllib.error.URLError, TimeoutError, ValueError):
+        return ""
+    raw = re.sub(r"(?is)<(script|style|nav|footer|header)\b.*?</\1>", " ", raw)
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", raw)).strip()[:20000]
+
+
+def src_suggestions(days: int, notes: list) -> list[dict]:
+    """Links people suggested through the site's "Suggest a factory link" issue form."""
+    repo = CONFIG.get("site_repo", "d43pan/factory-factory")
+    r = subprocess.run(["gh", "issue", "list", "-R", repo, "--label", "suggested-link", "--state", "open",
+                        "--limit", "50", "--json", "number,body,author,url"], capture_output=True, text=True, timeout=60)
+    if r.returncode != 0:
+        notes.append(f"suggestions: {r.stderr.strip()[:120]}")
+        return []
+    out = []
+    for iss in json.loads(r.stdout or "[]"):
+        body = iss.get("body") or ""
+        m = re.search(r"### Link\s+(https://\S+)", body) or re.search(r"(https://\S+)", body)
+        if not m:
+            continue
+        u = m.group(1).rstrip(").,>")
+        why = re.search(r"### What does it make\? \(optional\)\s+(.+?)(?:\n###|\Z)", body, re.S)
+        why = why.group(1).strip() if why and "_No response_" not in why.group(1) else ""
+        own = bool(re.search(r"- \[x\] I made this", body, re.I))
+        login = (iss.get("author") or {}).get("login", "")
+        gm = re.match(r"https://github\.com/([^/]+/[^/#?]+)", u)
+        item = {"source": "suggested", "url": u, "title": gm.group(1) if gm else u, "credit": login if own else (gm.group(1).split("/")[0] if gm else credit_from_url(u)),
+                "date": "", "text": (f"Suggester's note: {why}\n\n" if why else ""), "suggested_by": login,
+                "issue": iss["number"], "issue_url": iss["url"]}
+        if gm:
+            item["_repo"] = gm.group(1)
+        elif re.search(r"//(www\.)?(x|twitter)\.com/", u):
+            item["text"] += x_status_text(u)
+        else:
+            item["text"] += page_text(u)
+        out.append(item)
+    return out
+
+
 def credit_from_url(u: str) -> str:
     m = re.search(r"linkedin\.com/posts/([^_/]+)", u) or re.search(r"linkedin\.com/in/([^/]+)", u) \
         or re.search(r"(?:x|twitter)\.com/([^/]+)/status", u)
@@ -317,8 +366,16 @@ def cmd_scan(a) -> int:
         gathered += src_web(a.days, notes)
     if "x" in srcs:
         gathered += src_x(a.days, notes)
+    if "suggested" in srcs:
+        gathered += src_suggestions(a.days, notes)
     for it in gathered:
         i = rid(it["url"])
+        if i in rows and it.get("suggested_by") and not rows[i].get("suggested_by"):
+            # someone suggested a link the scout already had: credit the suggestion, let a person decide
+            rows[i].update({k: it[k] for k in ("suggested_by", "issue", "issue_url")})
+            if rows[i].get("status") in ("screened-out", "skipped"):
+                rows[i]["status"] = "candidate" if rows[i].get("verdict") else "new"
+            continue
         if i in rows or any(f["id"] == i for f in fresh):
             continue
         it["id"], it["found"], it["status"] = i, now(), "new"
@@ -335,7 +392,7 @@ def cmd_scan(a) -> int:
             it["text"] = x_status_text(it["url"]) or it.get("text", "")
         it.pop("_repo", None)
         it["text"] = it.get("text", "")[:20000]
-        if not re.search(CONFIG.get("prefilter_regex", r"factor(y|ies)"), it["title"] + " " + it["text"], re.I):
+        if it["source"] != "suggested" and not re.search(CONFIG.get("prefilter_regex", r"factor(y|ies)"), it["title"] + " " + it["text"], re.I):
             it["status"] = "skipped"
             it["why"] = "doesn't describe a line"
         elif a.no_llm or judged >= CONFIG["max_judge_per_run"]:
@@ -346,7 +403,8 @@ def cmd_scan(a) -> int:
                 judged += 1
                 spent += v.get("cost", 0)
                 it["verdict"] = v
-                it["status"] = "candidate" if is_candidate(v) else "screened-out"
+                # a person suggested it, so a person decides: suggestions always reach the review page
+                it["status"] = "candidate" if is_candidate(v) or it["source"] == "suggested" else "screened-out"
             except (flows.FlowError, ValueError, KeyError) as e:
                 it["status"], it["error"] = "new", str(e)[:200]
                 notes.append(f"judge failed on {it['id']}: {str(e)[:100]}")
@@ -754,7 +812,7 @@ def main() -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("scan")
     s.add_argument("--days", type=int, default=7)
-    s.add_argument("--sources", default="github,web,x")
+    s.add_argument("--sources", default="github,web,x,suggested")
     s.add_argument("--limit", type=int, default=0, help="judge at most this many new items")
     s.add_argument("--no-llm", action="store_true")
     s.add_argument("--no-notify", action="store_true")

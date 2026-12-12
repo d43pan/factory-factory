@@ -470,8 +470,10 @@
     document.querySelectorAll(".card").forEach((b) => b.addEventListener("click", () => { history.replaceState(null, "", `#pattern/${b.dataset.slug}`); openPattern(b.dataset.slug); }));
     $("#start-from").innerHTML = catalog.map((c) => `<option value="${esc(c.slug)}">${esc(c.title)}</option>`).join("");
 
+    const sl = $("#suggest-link");
+    if (sl && REPO) { sl.href = gh("issues/new?template=suggest-link.yml"); sl.target = "_blank"; sl.rel = "noopener"; }
     $("#contrib-links").innerHTML = REPO
-      ? `<a class="btn" href="${gh("blob/main/CONTRIBUTING.md")}" target="_blank" rel="noopener">How to contribute</a> <a class="btn" href="${gh("issues/new?template=new-factory.yml")}" target="_blank" rel="noopener">Propose a factory</a> <a class="btn" href="${gh("issues/new?template=field-report.yml")}" target="_blank" rel="noopener">File a field report</a>`
+      ? `<a class="btn" href="${gh("blob/main/CONTRIBUTING.md")}" target="_blank" rel="noopener">How to contribute</a> <a class="btn" href="${gh("issues/new?template=suggest-link.yml")}" target="_blank" rel="noopener">Suggest a factory link</a> <a class="btn" href="${gh("issues/new?template=new-factory.yml")}" target="_blank" rel="noopener">Propose a factory</a> <a class="btn" href="${gh("issues/new?template=field-report.yml")}" target="_blank" rel="noopener">File a field report</a>`
       : `How to contribute: see <code>CONTRIBUTING.md</code> in this folder.`;
     buildFields();
     let draft = null;

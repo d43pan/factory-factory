@@ -11,6 +11,13 @@ The catalog grows three ways. Pick the one that fits.
 Field reports matter most. They're how a pattern goes from *draft* to *field-tested*, and they're the
 feedback loop (part 11) of the factory factory itself.
 
+## Suggest a link
+
+The smallest contribution: seen a repo, post or write-up that runs work like a production line? Open a
+[Suggest a factory link](../../issues/new?template=suggest-link.yml) issue with the URL. The weekly scout reads it,
+drafts the pattern (crediting the original author and linking back to the source), and a maintainer reviews it.
+If it's accepted, the commit that publishes it closes your issue.
+
 ## Add a pattern
 
 1. Start from the template. Either:

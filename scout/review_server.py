@@ -64,7 +64,8 @@ def publish() -> tuple[bool, str]:
     if chk.returncode:
         return False, "check.py failed, nothing committed:\n" + chk.stdout + chk.stderr
     slugs = sorted({Path(f).stem for f in files if f.endswith("-factory.md")})
-    msg = f"patterns: add {', '.join(slugs) or 'catalog changes'} (scout, reviewed)\n\nAssisted-by: Factory Factory scout (deepseek-v4.1-flash)"
+    closes = [f"Closes #{r['issue']}" for r in rows() if r.get("issue") and r.get("pattern") in slugs]
+    msg = f"patterns: add {', '.join(slugs) or 'catalog changes'} (scout, reviewed)" + ("\n\n" + "\n".join(closes) if closes else "") + "\n\nAssisted-by: Factory Factory scout (deepseek-v4.1-flash)"
     steps = [["git", "add", "--", "patterns/"], ["git", "commit", "-q", "-m", msg], ["git", "push", "-q"]]
     out = []
     for s in steps:
@@ -136,6 +137,8 @@ def card(r: dict, actions: bool = True) -> str:
         tags += "<span class='tag new'>novel</span>"
     if v.get("nearest"):
         tags += f"<span class='tag'>near {E(v['nearest'])}</span>"
+    if r.get("suggested_by"):
+        tags += f"<a class='tag new' href='{E(r.get('issue_url', ''))}' target=_blank rel=noopener>suggested by @{E(r['suggested_by'])} · #{E(str(r.get('issue', '')))}</a>"
     tags += f"<span class='tag'>detail {E(str(v.get('detail', '?')))}/5</span><span class='tag'>conf {E(str(v.get('confidence', '?')))}</span>"
     job = jobs.get(r["id"])
     status = ""

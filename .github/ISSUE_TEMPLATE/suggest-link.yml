@@ -1,0 +1,30 @@
+name: Suggest a factory link
+description: Seen a repo, post or write-up that runs work like a production line? Drop the link; the scout drafts the pattern.
+title: "Link: "
+labels: ["suggested-link"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        No need to write anything up. The scout reads the link, checks whether it describes a real line
+        (work in, stations, a quality gate or feedback loop, something out), and a maintainer reviews the draft.
+        If it's accepted, the pattern credits the original author and links back to the source.
+  - type: input
+    id: url
+    attributes:
+      label: Link
+      description: A GitHub repo, an X post, a LinkedIn post, a blog post or docs page.
+      placeholder: https://github.com/someone/their-factory
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What does it make? (optional)
+      description: One line on what goes in and what comes out helps, especially for LinkedIn posts the scout can't read.
+  - type: checkboxes
+    id: own
+    attributes:
+      label: Is it yours?
+      options:
+        - label: I made this (we'll credit you as the author)
