@@ -137,6 +137,8 @@ def card(r: dict, actions: bool = True) -> str:
         tags += "<span class='tag new'>novel</span>"
     if v.get("nearest"):
         tags += f"<span class='tag'>near {E(v['nearest'])}</span>"
+    if r.get("original"):
+        tags += f"<a class='tag' href='{E(r['original'])}' target=_blank rel=noopener>original post</a>"
     if r.get("suggested_by"):
         tags += f"<a class='tag new' href='{E(r.get('issue_url', ''))}' target=_blank rel=noopener>suggested by @{E(r['suggested_by'])} · #{E(str(r.get('issue', '')))}</a>"
     tags += f"<span class='tag'>detail {E(str(v.get('detail', '?')))}/5</span><span class='tag'>conf {E(str(v.get('confidence', '?')))}</span>"

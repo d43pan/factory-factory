@@ -339,6 +339,7 @@
     $("#viewer-meta").innerHTML = `<b class="st st-${esc(meta.status)}">${esc(STATUS_LABEL[meta.status] || meta.status)}</b> by ${esc(meta.author)}` +
       (parent ? ` · based on <a href="#pattern/${esc(parent.slug)}">${esc(parent.title)}</a>` : "") +
       (meta.source && /^https:\/\//.test(meta.source) ? ` · inspired by <a href="${esc(meta.source)}" rel="noopener">${esc(meta.credit || "the original")}</a>` : "") +
+      (meta.original && /^https:\/\//.test(meta.original) && meta.original !== meta.source ? ` (<a href="${esc(meta.original)}" rel="noopener">original post</a>)` : "") +
       ` · <a href="patterns/LICENSE.md">CC BY 4.0</a>`;
     document.querySelectorAll(".sheet .gh").forEach((a) => (a.hidden = !REPO));
     if (REPO) {

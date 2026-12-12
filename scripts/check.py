@@ -70,6 +70,8 @@ def main() -> int:
             errs.append(f"based_on `{entry['based_on']}` isn't a slug in the catalog")
         if entry.get("source") and not str(entry["source"]).startswith("https://"):
             errs.append("source must be an https:// link to where the factory was described")
+        if entry.get("original") and not str(entry["original"]).startswith("https://"):
+            errs.append("original must be an https:// link to where the factory was first shared")
         if entry.get("source") and not str(entry.get("credit", "")).strip():
             errs.append("an entry with a source needs `credit`: who described it")
         if len(entry.get("blurb", "")) > 200:

@@ -7,6 +7,7 @@ review. Nothing it finds reaches the catalog until a maintainer accepts it, read
 scout/factory_scout.py scan            # weekly: gather, screen, judge, write a digest
 scout/factory_scout.py review          # what's waiting
 scout/factory_scout.py show <id>
+scout/factory_scout.py add <url> [--note …]  # a link you were sent: straight into review (lnkd.in links resolved)
 scout/factory_scout.py accept <id>     # drafts patterns/<slug>.md + a catalog entry crediting the source
 scout/factory_scout.py reject <id> --why "framework, not a line"
 scout/factory_scout.py eval --models a,b
@@ -61,6 +62,11 @@ Accepted patterns are paraphrased, never copied, and their catalog entry records
    review page.
 
 `accept <id> --redraft` redoes an accepted pattern in place.
+
+**Always link the original.** When a link was shared somewhere else first (a LinkedIn or X post about a repo),
+the candidate keeps it as `original`; the pattern's Sources section and catalog entry link it next to the repo,
+and the site shows "original post" beside the credit. For a LinkedIn post, the scout finds the repo it's about
+from the post's URL alone (author handle + slug matched against that GitHub user's repos); it never loads the post.
 
 ## Review page
 

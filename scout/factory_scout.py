@@ -217,6 +217,68 @@ def page_text(u: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", raw)).strip()[:20000]
 
 
+def unshorten(u: str) -> str:
+    """Follow lnkd.in / t.co style redirects by status line only; the page itself is never read."""
+    for _ in range(4):
+        if not re.match(r"https://(lnkd\.in|t\.co|bit\.ly)/", u):
+            break
+        req = urllib.request.Request(u, method="HEAD", headers={"User-Agent": UA})
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *a, **k):
+                return None
+        try:
+            urllib.request.build_opener(NoRedirect).open(req, timeout=15)
+            break
+        except urllib.error.HTTPError as e:
+            loc = e.headers.get("Location")
+            if e.code in (301, 302, 303, 307, 308) and loc:
+                u = loc
+                continue
+            break
+        except (urllib.error.URLError, TimeoutError):
+            break
+    p = urllib.parse.urlparse(u)
+    return urllib.parse.urlunparse(p._replace(query="")) if "linkedin.com" in p.netloc else u
+
+
+def linkedin_repo(post: str) -> str | None:
+    """A LinkedIn post URL names its author (linkedin.com/posts/<handle>_<slug>). If a GitHub user of the same
+    name has a repo whose name appears in the slug, that repo is what the post is about. No LinkedIn fetch."""
+    m = re.search(r"linkedin\.com/posts/([A-Za-z0-9-]+)_([^/?]+)", post)
+    if not m:
+        return None
+    handle, slug = m.group(1), re.sub(r"[^a-z0-9]", "", m.group(2).lower())
+    r = subprocess.run(["gh", "api", f"users/{handle}/repos?per_page=100&sort=pushed", "--jq", ".[].full_name"],
+                       capture_output=True, text=True, timeout=60)
+    if r.returncode != 0:
+        return None
+    best = [full for full in r.stdout.split() if len(re.sub(r"[^a-z0-9]", "", full.split("/")[1].lower())) >= 6
+            and re.sub(r"[^a-z0-9]", "", full.split("/")[1].lower()) in slug]
+    return max(best, key=len) if best else None
+
+
+def item_from_url(u: str, note: str, by: str, own: bool) -> dict:
+    """One suggested link -> a candidate item, reading what we may read."""
+    u = original = unshorten(u)
+    if "linkedin.com" in u:
+        repo = linkedin_repo(u)
+        if repo:
+            u = f"https://github.com/{repo}"
+    gm = re.match(r"https://github\.com/([^/]+/[^/#?]+)", u)
+    item = {"source": "suggested", "url": u, "title": gm.group(1) if gm else u,
+            "credit": by if own else (gm.group(1).split("/")[0] if gm else credit_from_url(u)),
+            "date": "", "text": (f"Suggester's note: {note}\n\n" if note else ""), "suggested_by": by}
+    if original != u:
+        item["original"] = original  # always link back to where it was shared
+    if gm:
+        item["_repo"] = gm.group(1)
+    elif re.search(r"//(www\.)?(x|twitter)\.com/", u):
+        item["text"] += x_status_text(u)
+    else:
+        item["text"] += page_text(u)
+    return item
+
+
 def src_suggestions(days: int, notes: list) -> list[dict]:
     """Links people suggested through the site's "Suggest a factory link" issue form."""
     repo = CONFIG.get("site_repo", "d43pan/factory-factory")
@@ -236,16 +298,8 @@ def src_suggestions(days: int, notes: list) -> list[dict]:
         why = why.group(1).strip() if why and "_No response_" not in why.group(1) else ""
         own = bool(re.search(r"- \[x\] I made this", body, re.I))
         login = (iss.get("author") or {}).get("login", "")
-        gm = re.match(r"https://github\.com/([^/]+/[^/#?]+)", u)
-        item = {"source": "suggested", "url": u, "title": gm.group(1) if gm else u, "credit": login if own else (gm.group(1).split("/")[0] if gm else credit_from_url(u)),
-                "date": "", "text": (f"Suggester's note: {why}\n\n" if why else ""), "suggested_by": login,
-                "issue": iss["number"], "issue_url": iss["url"]}
-        if gm:
-            item["_repo"] = gm.group(1)
-        elif re.search(r"//(www\.)?(x|twitter)\.com/", u):
-            item["text"] += x_status_text(u)
-        else:
-            item["text"] += page_text(u)
+        item = item_from_url(u, why, login, own)
+        item.update({"issue": iss["number"], "issue_url": iss["url"]})
         out.append(item)
     return out
 
@@ -610,12 +664,13 @@ def copied_runs(source_text: str, md: str, n: int = 10) -> list[str]:
 
 def sources_section(r: dict, repo: dict | None, sources: list) -> str:
     who = r.get("credit") or "the original author"
+    orig = (f"First shared in [this post]({r['original']}) by {who}. " if r.get("original") else "")
     if not repo:
         return (f"\n## Sources\n\nInspired by [{who}]({r['url']}). This pattern paraphrases the original; "
                 f"read it for the author's own words.\n")
     rows = [s for s in sources if isinstance(s, dict) and s.get("path", "").strip("/") in repo["kinds"]]
     out = [f"\n## Sources\n",
-           f"Built from [{repo['full']}]({repo['base']}/tree/{repo['sha']}) by {who}, at commit "
+           orig + f"Built from [{repo['full']}]({repo['base']}/tree/{repo['sha']}) by {who}, at commit "
            f"`{repo['sha'][:7]}` (links are pinned to it). This pattern paraphrases the repo; the files below "
            f"hold the exact rules.\n"]
     if rows:
@@ -736,6 +791,8 @@ def cmd_accept(a) -> int:
              "author": "Factory Factory scout", "status": "draft",
              "based_on": v.get("nearest") if v.get("nearest") in {c["slug"] for c in cat} else "factory-factory",
              "source": r["url"], "credit": r.get("credit", "")}
+    if r.get("original"):
+        entry["original"] = r["original"]
     old = next((i for i, c in enumerate(catalog()) if c["slug"] == slug), None)
     if old is not None:
         cat.insert(old, entry)
@@ -762,6 +819,36 @@ def cmd_accept(a) -> int:
     print(f"Word-for-word runs of 10+ words left: {len(runs)}" + ("" if not runs else ": " + " | ".join(runs[:3])))
     print("Nothing has been published.")
     return rc
+
+
+def cmd_add(a) -> int:
+    """Put links straight into review (what a maintainer was sent), judged like a suggestion."""
+    rows = load()
+    for u in a.urls:
+        it = item_from_url(u, a.note or "", a.by, False)
+        i = rid(it["url"])
+        if i in rows:
+            rows[i].update(suggested_by=a.by)
+            if rows[i].get("status") in ("screened-out", "skipped"):
+                rows[i]["status"] = "candidate"
+            print(f"{i} already known ({rows[i]['status']}): {it['url']}")
+            continue
+        if it.get("_repo"):
+            it["text"] = (it["text"] + "\n\n" + github_readme(it.pop("_repo"))).strip()
+        it["text"] = it["text"][:20000]
+        it.update(id=i, found=now())
+        try:
+            v = judge(it)
+            it["verdict"] = v
+        except (flows.FlowError, ValueError, KeyError) as e:
+            it["error"] = str(e)[:200]
+        it["status"] = "candidate"
+        rows[i] = it
+        v = it.get("verdict") or {}
+        print(f"{i} added: {it['url']}\n   factory={v.get('is_factory')} conf={v.get('confidence')} "
+              f"detail={v.get('detail')} near={v.get('nearest')} · {v.get('summary', '')}")
+    save(rows)
+    return 0
 
 
 def cmd_eval(a) -> int:
@@ -822,9 +909,11 @@ def main() -> int:
     s.add_argument("--redraft", action="store_true", help="redo an accepted candidate's pattern in place")
     s = sub.add_parser("reject"); s.add_argument("id"); s.add_argument("--why")
     s = sub.add_parser("eval"); s.add_argument("--models")
+    s = sub.add_parser("add", help="put links straight into review")
+    s.add_argument("urls", nargs="+"); s.add_argument("--note"); s.add_argument("--by", default="maintainer")
     a = ap.parse_args()
     return {"scan": cmd_scan, "review": cmd_review, "show": cmd_show, "accept": cmd_accept,
-            "reject": cmd_reject, "eval": cmd_eval}[a.cmd](a)
+            "reject": cmd_reject, "eval": cmd_eval, "add": cmd_add}[a.cmd](a)
 
 
 if __name__ == "__main__":
