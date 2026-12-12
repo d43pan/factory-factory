@@ -62,6 +62,17 @@
     "based_on": "factory-factory"
   },
   {
+    "slug": "launch-factory",
+    "title": "Launch Factory",
+    "kind": "Launch",
+    "blurb": "It works; now the right people need to know. One brief, a readiness gate, a listing kit and a piece per channel, each approved by you, then handed to post-launch.",
+    "author": "Factory Factory",
+    "status": "draft",
+    "based_on": "factory-factory",
+    "source": "https://github.com/coreyhaines31/marketingskills",
+    "credit": "Corey Haines"
+  },
+  {
     "slug": "post-launch-factory",
     "title": "Post-Launch Factory",
     "kind": "Operate",
