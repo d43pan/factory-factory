@@ -1,0 +1,30 @@
+{
+  "github_queries": [
+    "\"software factory\" agents",
+    "\"agent factory\" llm",
+    "\"ai factory\" agents pipeline",
+    "\"content factory\" llm",
+    "\"dark factory\" software",
+    "\"research factory\" agents",
+    "factory \"coding agents\" pipeline"
+  ],
+  "github_min_stars": 2,
+  "web_queries": [
+    "\"software factory\" AI agents",
+    "\"agentic factory\"",
+    "\"AI factory\" agents workflow",
+    "\"content factory\" AI agents",
+    "\"dark factory\" software agents",
+    "\"relevance factory\""
+  ],
+  "web_sites": [
+    "linkedin.com/posts",
+    "linkedin.com/pulse",
+    "x.com"
+  ],
+  "x_keyword_regex": "factor(y|ies)",
+  "judge_chars": 6000,
+  "max_judge_per_run": 60,
+  "min_confidence": 0.6,
+  "min_detail": 3
+}

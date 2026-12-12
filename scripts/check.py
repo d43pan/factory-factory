@@ -68,6 +68,10 @@ def main() -> int:
             errs.append(f"status must be one of: {', '.join(sorted(STATUSES))}")
         if entry.get("based_on") and entry["based_on"] not in {e.get("slug") for e in catalog}:
             errs.append(f"based_on `{entry['based_on']}` isn't a slug in the catalog")
+        if entry.get("source") and not str(entry["source"]).startswith("https://"):
+            errs.append("source must be an https:// link to where the factory was described")
+        if entry.get("source") and not str(entry.get("credit", "")).strip():
+            errs.append("an entry with a source needs `credit`: who described it")
         if len(entry.get("blurb", "")) > 200:
             errs.append("blurb is over 200 characters")
         if slug and not (PATTERNS / f"{slug}.md").exists():

@@ -1,0 +1,44 @@
+# factory-scout
+
+An agent that looks for factories people describe on GitHub, LinkedIn and X, and queues them for a human to
+review. Nothing it finds reaches the catalog until a maintainer accepts it, reads the draft and opens a pull request.
+
+```
+scout/factory_scout.py scan            # weekly: gather, screen, judge, write a digest
+scout/factory_scout.py review          # what's waiting
+scout/factory_scout.py show <id>
+scout/factory_scout.py accept <id>     # drafts patterns/<slug>.md + a catalog entry crediting the source
+scout/factory_scout.py reject <id> --why "framework, not a line"
+scout/factory_scout.py eval --models a,b
+```
+
+## Sources
+
+| Source | How | Cost |
+|--------|-----|------|
+| GitHub | repository search through the `gh` CLI, plus each README | free |
+| LinkedIn, X search | Brave Search restricted to `linkedin.com/posts`, `linkedin.com/pulse` and `x.com`; uses result snippets only and never fetches LinkedIn pages | Brave plan quota |
+| X accounts | recent posts from `watchlist.csv` through the public FxTwitter API | free |
+
+When the Brave quota is used up, the scan skips web search and says so in the digest.
+
+## The scout is a factory too
+
+| Part | Here |
+|------|------|
+| 02 Raw materials | the three sources above |
+| 03 Intake | dedupe by URL against everything seen before; must mention "factory" |
+| 04 Blueprint | the judge's definition: a line with inputs, stations, outputs, and a gate, loop or governor |
+| 05 Stations | gather → screen → judge (LLM) → digest → human review → draft (LLM, on accept) → `scripts/check.py` |
+| 08 Quality gate | the maintainer. Drafts mark everything the source didn't say with "(suggested)" |
+| 10 Ledger | `candidates.jsonl` and weekly digests in `$FACTORY_SCOUT_DATA` (default `/mnt/storage/data/factory-factory/scout`) |
+| 11 Feedback loop | rejections and misses become cases in `evals/judge-cases.jsonl` |
+| 12 Governor | at most 60 judgements a run; a budget-capped LLM key; no posting, ever |
+
+Model calls go through a LiteLLM proxy as flow `factory-scout` (see the iona-ai hub's `lib/flows.py`).
+To run it elsewhere, replace `flows.complete` with any OpenAI-compatible client.
+
+## Credit
+
+Accepted patterns are paraphrased, never copied, and their catalog entry records `source` (the link) and
+`credit` (who described it). The site shows "inspired by …" on the pattern.
