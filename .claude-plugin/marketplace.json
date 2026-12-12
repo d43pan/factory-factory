@@ -1,0 +1,12 @@
+{
+  "name": "factory-factory",
+  "owner": { "name": "Factory Factory" },
+  "description": "Turn work you keep repeating into a factory: a 13-part design, an honest Hammer Test, and a runnable skeleton",
+  "plugins": [
+    {
+      "name": "factory-factory",
+      "source": "./plugin",
+      "description": "Interviews you about work you repeat, says honestly whether it needs a factory, then designs one in 13 parts from the nearest catalog pattern and scaffolds a runnable line"
+    }
+  ]
+}

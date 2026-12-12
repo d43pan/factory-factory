@@ -8,6 +8,15 @@
     "status": "template"
   },
   {
+    "slug": "factory-factory-factory",
+    "title": "Factory Factory Factory",
+    "kind": "Meta",
+    "blurb": "Links to factories found in the wild go in; reviewed, credited 13-part patterns come out. The line that builds this catalog.",
+    "author": "Factory Factory",
+    "status": "draft",
+    "based_on": "factory-factory"
+  },
+  {
     "slug": "software-factory",
     "title": "Software Factory",
     "kind": "Build",

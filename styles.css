@@ -215,3 +215,13 @@ textarea { font-family: var(--mono); font-size: 13px; min-height: 150px; resize:
 .card { display: flex; flex-direction: column; justify-content: flex-start; position: relative; }
 .card .st { float: none; position: absolute; top: 14px; right: 14px; }
 .card .by { margin-top: auto; padding-top: 10px; }
+
+/* install as a skill */
+.install { display: grid; grid-template-columns: 1fr 1.1fr; gap: 22px; margin: 18px 0 26px; padding: 18px 20px;
+  border: 1px dashed var(--yellow); background: rgba(245, 197, 24, 0.06); }
+.install .k { font: 600 11px/1 var(--mono, ui-monospace, monospace); letter-spacing: .12em; text-transform: uppercase; color: var(--yellow); }
+.install h3 { margin: 8px 0; }
+.install p { margin: 6px 0; }
+.install pre { background: rgba(0, 0, 0, 0.25); padding: 10px 12px; overflow-x: auto; margin: 6px 0 10px; font-size: 13px; }
+.install a { color: var(--yellow); }
+@media (max-width: 900px) { .install { grid-template-columns: 1fr; } }

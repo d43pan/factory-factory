@@ -79,6 +79,21 @@
 <section id="build" class="wrap">
   <h2><span class="tag">§4</span> Build yours</h2>
   <p class="intro">This part of the page is the factory factory. Pick a starting pattern, fill in the parts, and download <code>factory.md</code>.</p>
+  <div class="install" id="install">
+    <div>
+      <span class="k">Or let your agent interview you</span>
+      <h3>Install Factory Factory as a skill</h3>
+      <p>It looks at the project you're in for work that repeats, runs the Hammer Test honestly (sometimes the answer is: just buy a hammer), designs the factory in 13 parts from the nearest pattern below, checks it, and can scaffold a runnable skeleton with a ledger, a quality gate, budget caps and a kill switch. It asks multiple-choice questions; you pick.</p>
+    </div>
+    <div class="install-steps">
+      <p><b>Claude Code</b></p>
+      <pre><code>/plugin install factory-factory --marketplace d43pan/factory-factory</code></pre>
+      <p>On an older Claude Code: <code>claude plugin marketplace add d43pan/factory-factory</code>, then <code>claude plugin install factory-factory@factory-factory</code>.</p>
+      <p>Then, in your project: <code>/factory-factory turn our weekly release notes into a factory</code></p>
+      <p><b>Claude.ai</b>: download <a id="skill-zip" href="https://github.com/d43pan/factory-factory/releases/download/skill-latest/factory-factory-skill.zip">factory-factory-skill.zip</a>, then <em>Customize → Skills → Upload a skill</em>.</p>
+      <p><b>Other agents</b>: copy <a id="skill-folder" href="https://github.com/d43pan/factory-factory/tree/main/plugin/skills/factory-factory"><code>plugin/skills/factory-factory/</code></a> into your agent's skills folder.</p>
+    </div>
+  </div>
   <div class="builder">
     <div class="builder-head">
       <label>Start from

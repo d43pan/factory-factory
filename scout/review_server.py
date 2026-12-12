@@ -66,7 +66,9 @@ def publish() -> tuple[bool, str]:
     slugs = sorted({Path(f).stem for f in files if f.endswith("-factory.md")})
     closes = [f"Closes #{r['issue']}" for r in rows() if r.get("issue") and r.get("pattern") in slugs]
     msg = f"patterns: add {', '.join(slugs) or 'catalog changes'} (scout, reviewed)" + ("\n\n" + "\n".join(closes) if closes else "") + "\n\nAssisted-by: Factory Factory scout (deepseek-v4.1-flash)"
-    steps = [["git", "add", "--", "patterns/"], ["git", "commit", "-q", "-m", msg], ["git", "push", "-q"]]
+    steps = [["python3", "scripts/build_skill.py", "--worktree"],  # the installable skill ships the same catalog
+             ["git", "add", "--", "patterns/", "plugin/skills/factory-factory/patterns/"],
+             ["git", "commit", "-q", "-m", msg], ["git", "push", "-q"]]
     out = []
     for s in steps:
         r = subprocess.run(s, cwd=REPO, capture_output=True, text=True, timeout=120)

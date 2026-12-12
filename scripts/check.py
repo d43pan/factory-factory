@@ -46,7 +46,21 @@ def check_markdown(path: Path) -> list[str]:
     return errs
 
 
+def check_files(paths: list[str]) -> int:
+    """`check.py my-factory.md …`: check single patterns (the 13 parts), without the catalog."""
+    bad = 0
+    for p in paths:
+        errs = check_markdown(Path(p))
+        print(f"{p}: " + ("ok" if not errs else f"{len(errs)} problem(s)"))
+        for e in errs:
+            print(f"  - {e}")
+        bad += bool(errs)
+    return 1 if bad else 0
+
+
 def main() -> int:
+    if len(sys.argv) > 1:
+        return check_files(sys.argv[1:])
     problems: dict[str, list[str]] = {}
     try:
         catalog = json.loads((PATTERNS / "index.json").read_text(encoding="utf-8"))

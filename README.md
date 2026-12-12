@@ -13,6 +13,24 @@ Blueprints, in markdown, for building the thing that builds the thing. Inspired 
 Run it locally: `python3 -m http.server 8195` in this folder, then open http://127.0.0.1:8195/.
 It must be served over HTTP; opening `index.html` as a file can't fetch the patterns.
 
+## Install as a skill
+
+Let your agent interview you instead of filling in the form: it looks at your project for work that repeats,
+runs the Hammer Test, designs the factory in 13 parts from the nearest pattern, and can scaffold a runnable
+skeleton (foreman, station stubs, quality gate, ledger, budget caps, STOP-file kill switch).
+
+```
+/plugin install factory-factory --marketplace d43pan/factory-factory
+```
+
+Older Claude Code: `claude plugin marketplace add d43pan/factory-factory`, then
+`claude plugin install factory-factory@factory-factory`. Claude.ai: upload
+[factory-factory-skill.zip](https://github.com/d43pan/factory-factory/releases/download/skill-latest/factory-factory-skill.zip)
+under Customize → Skills. Other agents: copy `plugin/skills/factory-factory/` into your skills folder.
+
+The skill carries its own copy of the catalog; `python3 scripts/build_skill.py` refreshes it from the last
+commit, and CI fails when it's out of date.
+
 ## Contributing
 
 See `CONTRIBUTING.md`. In short: add a pattern (pull request or the "New factory" issue form), file a field

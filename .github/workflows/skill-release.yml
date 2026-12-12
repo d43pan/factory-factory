@@ -1,0 +1,26 @@
+name: skill-release
+# Publishes the Claude.ai upload zip of the skill as the "skill-latest" release.
+on:
+  push:
+    branches: [main]
+    paths: ["plugin/**", "patterns/**", "scripts/check.py", "scripts/build_skill.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 scripts/build_skill.py --check
+      - run: python3 scripts/build_skill.py --zip
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view skill-latest >/dev/null 2>&1 || \
+            gh release create skill-latest --title "Factory Factory skill (latest)" \
+              --notes "The installable skill, rebuilt on every change to main. Claude.ai: Customize → Skills → Upload a skill. Claude Code: claude plugin marketplace add d43pan/factory-factory"
+          gh release upload skill-latest dist/factory-factory-skill.zip --clobber

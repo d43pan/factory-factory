@@ -1,0 +1,13 @@
+{
+  "name": "factory-factory",
+  "displayName": "Factory Factory",
+  "description": "Turn work you keep repeating into a factory. It looks at your project, runs the Hammer Test (sometimes the answer is: just buy a hammer), designs the line in 13 parts from the nearest catalog pattern, and scaffolds a runnable skeleton with a ledger, a quality gate, budget caps and a kill switch.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Factory Factory"
+  },
+  "homepage": "https://d43pan.github.io/factory-factory/",
+  "repository": "https://github.com/d43pan/factory-factory",
+  "license": "MIT",
+  "icon": ".claude-plugin/icon.png"
+}
