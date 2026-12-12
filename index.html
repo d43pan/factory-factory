@@ -82,6 +82,7 @@
     <li><b>Start from a pattern, no install</b><span>Open a <a href="#patterns">pattern</a>, press <i>Use as starting point</i>, and fill the parts in the <a href="#build">builder</a> right here.</span></li>
     <li><b>Just get the job done once</b><span>Skip the factory. Pick a tool from the <a href="#hammers">hammers</a>.</span></li>
   </ul>
+  <p class="cta">Ran it? <a data-gh="issues/new?template=field-report.yml" href="#contribute">File a field report</a> so the next person's factory is better. Everything here comes from people who did.</p>
 </section>
 
 <section id="blueprint" class="wrap">
@@ -105,6 +106,7 @@
     <button type="button" data-look="after">After the design hammer</button>
     <p>One redesign of one page passes no Hammer Test, so this was a hammer, not a factory: Anthropic's <a href="https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design">frontend-design skill</a>, used once. Switch to compare; <a href="https://github.com/d43pan/factory-factory/blob/main/DESIGN.md">the design notes</a> say what changed and why.</p>
   </div>
+  <p class="cta">Think a part is missing, or one of the 12 is wrong? <a data-gh="issues/new" href="#contribute">Say so</a>. The blueprint changes when field reports show it should.</p>
 </section>
 
 <section id="patterns" class="wrap">
@@ -125,13 +127,14 @@
     <p id="viewer-meta" class="sheet-meta mono"></p>
     <div id="viewer-body" class="md"></div>
   </article>
+  <p class="cta">Know a factory that isn't here? <a data-gh="issues/new?template=suggest-link.yml" href="#contribute">Suggest the link</a>, no write-up needed, or <a data-gh="issues/new?template=new-factory.yml" href="#contribute">propose one</a>. The original author is always credited.</p>
 </section>
 
 <section id="hammers" class="wrap">
   <h2><span class="tag">§5</span> Hammers</h2>
   <p class="intro">When the Hammer Test says you don't need a factory, you still need a tool. These are single, reusable tools that do the job once, well, listed under the factory they save you from building, with a note on when you'd outgrow each one. Every one links to the original and credits who made it.</p>
   <div id="hammer-list" class="hammer-list"></div>
-  <p class="hammer-foot">Know a good hammer? <a id="suggest-hammer" href="#contribute">Suggest it</a>. The weekly scout also flags single tools it finds, and a person approves each one.</p>
+  <p class="cta">Know a good hammer? <a data-gh="issues/new?template=suggest-link.yml&title=Hammer%3A%20" href="#contribute">Suggest it</a>. The weekly scout also flags single tools it finds, and a person approves each one.</p>
 </section>
 
 <section id="build" class="wrap">
@@ -175,6 +178,7 @@
       <span id="build-msg" class="mono" aria-live="polite"></span>
     </div>
   </div>
+  <p class="cta">Built one that works? <em>Propose for the catalog</em> sends it in for review, credited to you.</p>
 </section>
 <section id="contribute" class="wrap">
   <h2><span class="tag">§7</span> Contribute</h2>
@@ -209,6 +213,7 @@
   <p id="contrib-links" class="contrib-links"></p>
 </section>
 </main>
+<a class="contribute-fab" id="contribute-fab" href="#contribute">Contribute</a>
 
 <footer class="wrap foot">
   <p>Patterns are plain markdown in <code>patterns/</code>, licensed CC BY 4.0; the site code is MIT. Story credit: Benji Smith, “Why I Hate Frameworks” (2005), Joel on Software discussion group, via the Internet Archive.</p>

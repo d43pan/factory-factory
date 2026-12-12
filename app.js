@@ -533,8 +533,7 @@
     renderHammers();
     $("#start-from").innerHTML = catalog.map((c) => `<option value="${esc(c.slug)}">${esc(c.title)}</option>`).join("");
 
-    const sh = $("#suggest-hammer");
-    if (sh && REPO) { sh.href = gh(`issues/new?template=suggest-link.yml&title=${encodeURIComponent("Hammer: ")}`); sh.target = "_blank"; sh.rel = "noopener"; }
+    if (REPO) document.querySelectorAll("a[data-gh]").forEach((a) => { a.href = gh(a.dataset.gh); a.target = "_blank"; a.rel = "noopener"; });
     const sl = $("#suggest-link");
     if (sl && REPO) { sl.href = gh("issues/new?template=suggest-link.yml"); sl.target = "_blank"; sl.rel = "noopener"; }
     $("#contrib-links").innerHTML = REPO
@@ -565,4 +564,11 @@
   }
   btns.forEach((b) => b.addEventListener("click", () => show(b.dataset.look)));
   btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === (document.documentElement.dataset.look || "after"))));
+})();
+
+// Contribute button: always on screen, except while the Contribute section itself is.
+(() => {
+  const fab = document.getElementById("contribute-fab"), sec = document.getElementById("contribute");
+  if (!fab || !sec || !("IntersectionObserver" in window)) return;
+  new IntersectionObserver(([e]) => fab.classList.toggle("away", e.isIntersecting), { threshold: 0.15 }).observe(sec);
 })();
