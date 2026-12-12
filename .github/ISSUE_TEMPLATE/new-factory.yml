@@ -1,0 +1,53 @@
+name: New factory
+description: Propose a factory pattern without opening a pull request.
+title: "New factory: "
+labels: ["new-pattern"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Build it on the site with **Build yours**, press **Propose for the catalog** (it copies the markdown), and paste it below.
+        Or copy `patterns/factory-factory.md` and fill in all thirteen sections.
+  - type: input
+    id: kind
+    attributes:
+      label: Kind (one word)
+      placeholder: Operate, Rank, Write, Check…
+    validations:
+      required: true
+  - type: input
+    id: blurb
+    attributes:
+      label: One-line blurb (under 200 characters)
+      placeholder: What goes in, what comes out.
+    validations:
+      required: true
+  - type: input
+    id: based_on
+    attributes:
+      label: Based on which pattern?
+      placeholder: factory-factory
+  - type: dropdown
+    id: running
+    attributes:
+      label: Are you running this factory?
+      options:
+        - "No, it's a design"
+        - "Yes, tried it a few times"
+        - "Yes, it runs on a schedule"
+    validations:
+      required: true
+  - type: textarea
+    id: pattern
+    attributes:
+      label: The pattern (markdown)
+      render: markdown
+    validations:
+      required: true
+  - type: checkboxes
+    id: licence
+    attributes:
+      label: Licence
+      options:
+        - label: I wrote this (or have the right to share it) and agree it's licensed CC BY 4.0.
+          required: true

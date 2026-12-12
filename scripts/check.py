@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Check every pattern against the Factory Factory format. Standard library only.
+
+Run from the repo root: python3 scripts/check.py
+Exits non-zero and lists every problem if anything is off.
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PATTERNS = ROOT / "patterns"
+SECTIONS = [
+    ("00", "The Hammer Test"), ("01", "Charter"), ("02", "Raw Materials"), ("03", "Intake"),
+    ("04", "Blueprint"), ("05", "Stations"), ("06", "Tooling"), ("07", "Foreman"),
+    ("08", "Quality Gate"), ("09", "Shipping Dock"), ("10", "Ledger"), ("11", "Feedback Loop"),
+    ("12", "Governor"),
+]
+STATUSES = {"template", "draft", "field-tested", "in-production", "cautionary"}
+FIELDS = ["slug", "title", "kind", "blurb", "author", "status"]
+SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*-factory$")
+
+
+def check_markdown(path: Path) -> list[str]:
+    errs = []
+    text = path.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    if not lines or not lines[0].startswith("# "):
+        errs.append("first line must be the title: `# Name Factory`")
+    if not any(l.startswith("> ") for l in lines[:6]):
+        errs.append("needs a one-line `> what it makes` blockquote under the title")
+    found = [(m.group(1), m.group(2).strip()) for m in re.finditer(r"^## (\d\d) · (.+)$", text, re.M)]
+    if found != SECTIONS:
+        want = ", ".join(f"{n} · {t}" for n, t in SECTIONS)
+        got = ", ".join(f"{n} · {t}" for n, t in found) or "none"
+        errs.append(f"sections must be exactly, in order: {want}\n      found: {got}")
+    # every numbered section must have content
+    parts = re.split(r"^## \d\d · .+$", text, flags=re.M)[1:]
+    for (n, t), body in zip(found, parts):
+        body = re.split(r"^(## |---\s*$)", body, flags=re.M)[0]
+        if len(body.strip()) < 20:
+            errs.append(f"section {n} · {t} is empty or nearly empty")
+    if "_TODO_" in text:
+        errs.append("still contains _TODO_ placeholders")
+    return errs
+
+
+def main() -> int:
+    problems: dict[str, list[str]] = {}
+    try:
+        catalog = json.loads((PATTERNS / "index.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        print(f"patterns/index.json: {e}")
+        return 1
+
+    seen = set()
+    for i, entry in enumerate(catalog):
+        key = f"index.json entry {i + 1} ({entry.get('slug', '?')})"
+        errs = [f"missing field `{f}`" for f in FIELDS if not str(entry.get(f, "")).strip()]
+        slug = entry.get("slug", "")
+        if slug in seen:
+            errs.append("duplicate slug")
+        seen.add(slug)
+        if slug and not SLUG.match(slug):
+            errs.append("slug must be lowercase-with-dashes and end in `-factory`")
+        if entry.get("status") and entry["status"] not in STATUSES:
+            errs.append(f"status must be one of: {', '.join(sorted(STATUSES))}")
+        if entry.get("based_on") and entry["based_on"] not in {e.get("slug") for e in catalog}:
+            errs.append(f"based_on `{entry['based_on']}` isn't a slug in the catalog")
+        if len(entry.get("blurb", "")) > 200:
+            errs.append("blurb is over 200 characters")
+        if slug and not (PATTERNS / f"{slug}.md").exists():
+            errs.append(f"no file patterns/{slug}.md")
+        if errs:
+            problems[key] = errs
+
+    for path in sorted(PATTERNS.glob("*-factory.md")):
+        errs = check_markdown(path)
+        if path.stem not in seen:
+            errs.append("not listed in patterns/index.json")
+        if errs:
+            problems[f"patterns/{path.name}"] = errs
+
+    if problems:
+        for where, errs in problems.items():
+            print(where)
+            for e in errs:
+                print(f"  - {e}")
+        print(f"\n{sum(len(e) for e in problems.values())} problem(s).")
+        return 1
+    print(f"ok: {len(catalog)} patterns")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

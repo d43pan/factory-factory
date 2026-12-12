@@ -1,0 +1,44 @@
+name: Field report
+description: You ran one of the patterns. Tell the next person what happened.
+title: "Field report: "
+labels: ["field-report"]
+body:
+  - type: input
+    id: pattern
+    attributes:
+      label: Which pattern?
+      placeholder: software-factory
+    validations:
+      required: true
+  - type: dropdown
+    id: how_long
+    attributes:
+      label: How long has it run?
+      options:
+        - "A trial run or two"
+        - "A few weeks"
+        - "A month or more, on a schedule"
+    validations:
+      required: true
+  - type: textarea
+    id: changed
+    attributes:
+      label: What did you change from the pattern, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: broke
+    attributes:
+      label: What broke or surprised you? Which part (00–12) should have caught it?
+    validations:
+      required: true
+  - type: textarea
+    id: numbers
+    attributes:
+      label: What does your ledger (part 10) say? Throughput, cost per unit, reject rate, whatever you have.
+  - type: textarea
+    id: advice
+    attributes:
+      label: One thing you'd tell the next person
+    validations:
+      required: true

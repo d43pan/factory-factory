@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factory Factory</title>
+<meta name="description" content="Blueprints, in markdown, for building the thing that builds the thing.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23123a63'/><path d='M5 26V14l6 4v-4l6 4v-4l6 4V8h4v18z' fill='%23f5c518'/></svg>">
+<link rel="stylesheet" href="styles.css">
+<!-- Set to "owner/repo" once the GitHub repo exists; contribution links stay hidden until then. -->
+<meta name="ff-repo" content="d43pan/factory-factory">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <p class="plate">Drawing no. FF-12 · Sheet 1 of 1 · Rev. C</p>
+    <h1>Factory<br>Factory</h1>
+    <p class="lede">Blueprints, in markdown, for building the thing that builds the thing.</p>
+    <nav>
+      <a href="#story">The story</a>
+      <a href="#blueprint">The blueprint</a>
+      <a href="#patterns">Patterns</a>
+      <a href="#build">Build yours</a>
+      <a href="#contribute">Contribute</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section id="story" class="wrap">
+  <h2><span class="tag">§1</span> The story</h2>
+  <p class="intro">In 2005 Benji Smith posted <a href="https://web.archive.org/web/2015/http://discuss.joelonsoftware.com/default.asp?joel.3.219431.12">“Why I Hate Frameworks”</a> to the Joel on Software forum. It's a story about a man who wants to build a spice rack and goes to the hardware store for a hammer. Here's the short version.</p>
+  <ol class="ladder">
+    <li><span class="rung">1</span><h3>A hammer</h3><p>He asks for a hammer. The clerk says nobody sells plain hammers anymore.</p></li>
+    <li><span class="rung">2</span><h3>A hammer factory</h3><p>He should buy a hammer factory instead, so he can make whatever kind of hammer he wants.</p></li>
+    <li><span class="rung">3</span><h3>A hammer factory factory</h3><p>Then it turns out you don't buy hammer factories either. You buy a factory that builds hammer factories.</p></li>
+    <li><span class="rung">4</span><h3>A general-purpose tool-building factory factory factory</h3><p>And so on, up a ladder of abstraction, while the spice rack never gets built.</p></li>
+  </ol>
+  <p class="moral">Twenty years later we build factories on purpose: software factories, relevance factories, content factories. Some of them really should be hammers. The others need the same twelve parts, and this site is the drawing for them.</p>
+</section>
+
+<section id="blueprint" class="wrap">
+  <h2><span class="tag">§2</span> The blueprint</h2>
+  <p class="intro">What an abstract factory factory has to contain for a proper factory to come out the other end. <strong>Click a part</strong> to read its spec, then pull it out and see what you get instead.</p>
+  <div class="bp">
+    <div class="bp-stage">
+      <svg id="diagram" viewBox="0 0 1000 580" role="group" aria-label="Diagram of the abstract factory factory"></svg>
+      <p id="verdict" class="verdict" aria-live="polite"></p>
+    </div>
+    <aside class="bp-panel" id="panel" aria-live="polite"></aside>
+  </div>
+  <div class="bp-controls">
+    <button type="button" id="sabotage">Pull a random part</button>
+    <button type="button" id="reset">Install all parts</button>
+    <button type="button" id="hammer-toggle" aria-pressed="false">Hammer Test: needs a factory</button>
+  </div>
+</section>
+
+<section id="patterns" class="wrap">
+  <h2><span class="tag">§3</span> Patterns</h2>
+  <p class="intro">Each pattern is one markdown file with the same thirteen numbered sections (00–12), so you can compare them side by side, copy one into your repo, or hand it to an agent as the spec.</p>
+  <div id="catalog" class="catalog"></div>
+  <article id="viewer" class="sheet" hidden>
+    <div class="sheet-bar">
+      <span id="viewer-file" class="mono"></span>
+      <span class="spacer"></span>
+      <button type="button" id="copy-md">Copy markdown</button>
+      <a id="download-md" class="btn" download>Download .md</a>
+      <button type="button" id="fork-md">Use as starting point</button>
+      <a id="edit-md" class="btn gh" target="_blank" rel="noopener">Edit on GitHub</a>
+      <a id="report-md" class="btn gh" target="_blank" rel="noopener">Report how it went</a>
+      <button type="button" id="close-viewer" aria-label="Close">×</button>
+    </div>
+    <p id="viewer-meta" class="sheet-meta mono"></p>
+    <div id="viewer-body" class="md"></div>
+  </article>
+</section>
+
+<section id="build" class="wrap">
+  <h2><span class="tag">§4</span> Build yours</h2>
+  <p class="intro">This part of the page is the factory factory. Pick a starting pattern, fill in the parts, and download <code>factory.md</code>.</p>
+  <div class="builder">
+    <div class="builder-head">
+      <label>Start from
+        <select id="start-from"></select>
+      </label>
+      <label>Factory name <input id="f-title" type="text"></label>
+      <label class="wide">What it makes, in one line <input id="f-tagline" type="text"></label>
+    </div>
+    <div class="meter" aria-label="Parts filled in">
+      <div id="meter-cells" class="meter-cells"></div>
+      <span id="meter-text" class="mono"></span>
+    </div>
+    <div id="fields" class="fields"></div>
+    <div class="builder-foot">
+      <button type="button" id="copy-out">Copy factory.md</button>
+      <button type="button" id="download-out" class="primary">Download .md</button>
+      <button type="button" id="propose-out">Propose for the catalog</button>
+      <span id="build-msg" class="mono" aria-live="polite"></span>
+    </div>
+  </div>
+</section>
+<section id="contribute" class="wrap">
+  <h2><span class="tag">§5</span> Contribute</h2>
+  <p class="intro">The catalog grows the way a factory should: new designs come in, people run them, and what they learn goes back into the patterns. Every pattern carries a status, and it moves up only when someone other than its author reports running it.</p>
+  <div class="contrib">
+    <div class="contrib-card">
+      <span class="k">Add</span>
+      <h3>A new factory</h3>
+      <p>Design one in <a href="#build">Build yours</a>, then press <em>Propose for the catalog</em>. Or copy <code>patterns/factory-factory.md</code>, fill in all thirteen sections and open a pull request.</p>
+    </div>
+    <div class="contrib-card">
+      <span class="k">Report</span>
+      <h3>How it went</h3>
+      <p>Ran a pattern? A field report says what you changed, what broke and what your ledger showed. It's the factory factory's own feedback loop, and how a draft becomes field-tested.</p>
+    </div>
+    <div class="contrib-card">
+      <span class="k">Fix</span>
+      <h3>Something wrong</h3>
+      <p>Every pattern has an <em>Edit on GitHub</em> link. Small fixes are welcome, especially a missing check in part 08 or a missing “not a fit” in part 00.</p>
+    </div>
+  </div>
+  <ol class="status-ladder">
+    <li><b class="st st-draft">draft</b> designed, not yet reported as run</li>
+    <li><b class="st st-field-tested">field-tested</b> someone else ran it and reported back</li>
+    <li><b class="st st-in-production">in production</b> running on a schedule for a month or more</li>
+  </ol>
+  <p id="contrib-links" class="contrib-links"></p>
+</section>
+</main>
+
+<footer class="wrap foot">
+  <p>Patterns are plain markdown in <code>patterns/</code>, licensed CC BY 4.0; the site code is MIT. Story credit: Benji Smith, “Why I Hate Frameworks” (2005), Joel on Software discussion group, via the Internet Archive.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
