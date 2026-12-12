@@ -326,3 +326,12 @@ label { font: 600 13px var(--sans); text-transform: none; letter-spacing: 0; }
 #diagram .status { font: 800 18px var(--display); }
 #diagram .status.ok { fill: var(--green); }
 #diagram .status.bad { fill: var(--red); }
+
+/* phones: long install commands made the install box (and the page) wider than the screen, and iOS then enlarged the text */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.install { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.install > div { min-width: 0; }
+.install p code { overflow-wrap: anywhere; }
+@media (max-width: 900px) { .install { grid-template-columns: minmax(0, 1fr); } }
+.meter, .meter-cells { flex-wrap: wrap; }
+@media (max-width: 640px) { .install pre { white-space: pre-wrap; overflow-wrap: anywhere; } }

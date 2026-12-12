@@ -267,3 +267,12 @@ textarea { font-family: var(--mono); font-size: 13px; min-height: 150px; resize:
 .look-switch span { font: 700 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim); }
 .look-switch button[aria-pressed="true"] { border-color: var(--yellow); color: var(--yellow); }
 .look-switch p { flex-basis: 100%; margin: 4px 0 0; font-size: 14px; color: var(--ink-dim); }
+
+/* phones: long install commands made the install box (and the page) wider than the screen, and iOS then enlarged the text */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.install { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.install > div { min-width: 0; }
+.install p code { overflow-wrap: anywhere; }
+@media (max-width: 900px) { .install { grid-template-columns: minmax(0, 1fr); } }
+.meter, .meter-cells { flex-wrap: wrap; }
+@media (max-width: 640px) { .install pre { white-space: pre-wrap; overflow-wrap: anywhere; } }
