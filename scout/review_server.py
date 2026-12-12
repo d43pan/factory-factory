@@ -95,6 +95,8 @@ input[type=text]{font:inherit;font-size:14px;padding:7px;border:1px solid #c9d3d
 details{margin-top:6px;font-size:13px} pre{white-space:pre-wrap;font-size:12px;background:#f2f4f7;padding:8px;border-radius:6px}
 .bar{background:#fff7d1;border:1px solid #e3c94a;border-radius:8px;padding:10px 14px;margin:0 0 12px}
 nav a{margin-right:12px;color:#123a63}
+.became{border-top:2px dashed #f5c518;margin-top:10px;padding-top:8px} .became h3{margin:2px 0;font-size:17px}
+.became .row a{margin-right:14px;color:#123a63}
 """
 
 
@@ -102,6 +104,25 @@ def page(body: str, refresh: bool = False) -> bytes:
     head = '<meta http-equiv="refresh" content="4">' if refresh else ""
     return (f"<!DOCTYPE html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
             f"{head}<title>Scout review</title><style>{CSS}</style></head><body>{body}</body></html>").encode()
+
+
+def became(slug: str) -> str:
+    """What an accepted link turned into: the pattern's catalog entry, how much was guessed, live or not."""
+    try:
+        entry = next((c for c in json.loads((REPO / "patterns" / "index.json").read_text()) if c["slug"] == slug), None)
+        md = (REPO / "patterns" / f"{slug}.md").read_text()
+    except (OSError, ValueError):
+        return f"<div class=became><b>became:</b> {E(slug)} (the pattern file is missing)</div>"
+    guessed = md.count("(suggested)")
+    live = not any(f.endswith(f"{slug}.md") for f in unpublished())
+    where = "live on GitHub Pages" if live else "draft, not published yet"
+    return (f"<div class=became><div class=meta>became ↓ · {E(where)}</div>"
+            f"<h3><a href='{E(SITE)}#pattern/{E(slug)}'>{E(entry['title'] if entry else slug)}</a></h3>"
+            f"<p>{E(entry['blurb'] if entry else '')}</p>"
+            f"<div class=meta>{guessed} points marked “(suggested)”, i.e. not from the source · based on "
+            f"{E((entry or {}).get('based_on') or '-')}</div>"
+            f"<div class=row><a href='{E(SITE)}#pattern/{E(slug)}'>Read it on the site →</a>"
+            f"<a href='/raw/{E(slug)}'>Raw markdown</a></div></div>")
 
 
 def card(r: dict, actions: bool = True) -> str:
@@ -126,7 +147,7 @@ def card(r: dict, actions: bool = True) -> str:
                 f"<form method=post action='/reject'><input type=hidden name=id value='{rid}'>"
                 f"<input type=text name=why placeholder='why (optional)'><button class=no>Reject</button></form></div>")
     if r.get("pattern"):
-        btns += f"<div class=row><a href='{E(SITE)}#pattern/{E(r['pattern'])}'>Read the draft pattern →</a></div>"
+        btns += became(r["pattern"])
     return (f"<div class=card id='c{E(r['id'])}'><h2><a href='{E(r['url'])}' target=_blank rel=noopener>{E(r.get('title') or r['url'])}</a></h2>"
             f"<div class=meta>{E(r.get('credit', ''))} · {E(r.get('date', ''))}{stars}</div><div>{tags}</div>"
             f"<p><b>{E(v.get('product') or '')}</b><br>{E(v.get('summary') or '')}</p><p class=why>{E(v.get('why') or '')}</p>"
@@ -149,20 +170,30 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         u = urllib.parse.urlparse(self.path)
         view = urllib.parse.parse_qs(u.query).get("view", ["candidates"])[0]
+        if u.path.startswith("/raw/"):
+            slug = "".join(ch for ch in u.path[5:] if ch.isalnum() or ch == "-")
+            f = REPO / "patterns" / f"{slug}.md"
+            if slug.endswith("-factory") and f.exists():
+                b = f.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/plain; charset=utf-8")
+                self.send_header("Content-Length", str(len(b)))
+                self.end_headers()
+                return self.wfile.write(b)
         if u.path != "/":
             return self.send(page("<main>Not found</main>"), 404)
         all_rows = rows()
         groups = {"candidates": [r for r in all_rows if r.get("status") == "candidate"],
                   "accepted": [r for r in all_rows if r.get("status") == "accepted"],
                   "rejected": [r for r in all_rows if r.get("status") == "rejected"]}
-        shown = sorted(groups.get(view, groups["candidates"]),
+        shown = sorted(groups[view], key=lambda r: r.get("decided", ""), reverse=True) if view in ("accepted", "rejected") else sorted(groups["candidates"],
                        key=lambda r: ((r.get("verdict") or {}).get("novel", False), (r.get("verdict") or {}).get("detail", 0),
                                       r.get("stars", 0)), reverse=True)
         pend = unpublished()
         bar = ""
         if pend:
             bar = (f"<div class=bar><b>Accepted, not published:</b> {E(', '.join(pend))}<br>"
-                   f"<a href='{E(SITE)}'>Preview the site</a> first. Publishing runs the checker, commits and pushes to GitHub."
+                   f"<a href='/?view=accepted'>See what they became</a> first. Publishing runs the checker, commits and pushes to GitHub."
                    f"<div class=row><form method=post action='/publish' onsubmit=\"return confirm('Commit and push these patterns to GitHub?')\">"
                    f"<button class=ok>Publish to GitHub</button></form></div></div>")
         msg = urllib.parse.parse_qs(u.query).get("msg", [""])[0]
