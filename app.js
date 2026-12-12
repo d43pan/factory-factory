@@ -611,7 +611,7 @@
   });
   const fh = document.getElementById("test-load-freehand");
   if (fh) fh.addEventListener("click", () => {
-    // Freehand (github.com/microsoft/FreeHand), read as a line: one worker with a shell, no preset stations,
+    // Freehand (github.com/microsoft/FreeHand): one worker with a shell, no preset stations,
     // tools or orchestration; a meter for context, cost and time; no sandbox and no approvals.
     const FH = { "05": "weak", "06": "weak", "07": "none", "10": "has", "12": "weak" };
     Object.keys(marks).forEach((k) => delete marks[k]); Object.assign(marks, FH);
