@@ -44,3 +44,10 @@ To run it elsewhere, replace `flows.complete` with any OpenAI-compatible client.
 
 Accepted patterns are paraphrased, never copied, and their catalog entry records `source` (the link) and
 `credit` (who described it). The site shows "inspired by …" on the pattern.
+
+## Review page
+
+`scout/review_server.py` serves a phone-friendly review page on the tailnet at http://100.64.0.1:8199/
+(stdlib only). Each candidate shows the judge's verdict and the source text, with Accept and Reject
+buttons; Accept drafts the pattern locally (about a minute) and links to it on the preview site (:8195).
+"Publish to GitHub" runs `scripts/check.py`, commits `patterns/` and pushes. Nothing goes public before that.
