@@ -82,6 +82,19 @@ improves, a one-sentence proposal, strength 1–3) and the weekly digest lists t
 
 Ideas are proposals only: nothing changes until someone makes the change and marks it done.
 
+## Hammers
+
+When the judge says something isn't a factory but it is a single, ready-to-use tool that does one catalog
+factory's job (a skill, plugin, CLI or small app), it fills `hammer`: the tool's name, what it does, which
+pattern it stands in for (`instead_of`), and when you'd outgrow it. Those rows show on the review page's
+**hammers** tab; *Add to hammers* appends the tool to `hammers/index.json` (linking the original and crediting
+its maker), and Publish ships it with the rest. The site lists hammers under the factory they replace, and each
+pattern shows its hammers right after part 00.
+
+    scout/factory_scout.py hammers                  # candidates, strongest first
+    scout/factory_scout.py hammers <id> --accept    # add to hammers/index.json
+    scout/factory_scout.py hammers <id> --reject
+
 ## Review page
 
 `scout/review_server.py` serves a phone-friendly review page on the tailnet at http://100.64.0.1:8199/

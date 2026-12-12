@@ -52,7 +52,7 @@ def rows() -> list[dict]:
 
 
 def unpublished() -> list[str]:
-    r = subprocess.run(["git", "status", "--porcelain", "--", "patterns/"], cwd=REPO, capture_output=True, text=True)
+    r = subprocess.run(["git", "status", "--porcelain", "--", "patterns/", "hammers/"], cwd=REPO, capture_output=True, text=True)
     return [l[3:] for l in r.stdout.splitlines()]
 
 
@@ -65,9 +65,10 @@ def publish() -> tuple[bool, str]:
         return False, "check.py failed, nothing committed:\n" + chk.stdout + chk.stderr
     slugs = sorted({Path(f).stem for f in files if f.endswith("-factory.md")})
     closes = [f"Closes #{r['issue']}" for r in rows() if r.get("issue") and r.get("pattern") in slugs]
-    msg = f"patterns: add {', '.join(slugs) or 'catalog changes'} (scout, reviewed)" + ("\n\n" + "\n".join(closes) if closes else "") + "\n\nAssisted-by: Factory Factory scout (deepseek-v4.1-flash)"
+    what = ", ".join(slugs) or ("hammers" if any(f.startswith("hammers/") for f in files) else "catalog changes")
+    msg = f"patterns: add {what} (scout, reviewed)" + ("\n\n" + "\n".join(closes) if closes else "") + "\n\nAssisted-by: Factory Factory scout (deepseek-v4.1-flash)"
     steps = [["python3", "scripts/build_skill.py", "--worktree"],  # the installable skill ships the same catalog
-             ["git", "add", "--", "patterns/", "plugin/skills/factory-factory/patterns/"],
+             ["git", "add", "--", "patterns/", "hammers/", "plugin/skills/factory-factory/patterns/"],
              ["git", "commit", "-q", "-m", msg], ["git", "push", "-q"]]
     out = []
     for s in steps:
@@ -75,7 +76,7 @@ def publish() -> tuple[bool, str]:
         out.append((r.stdout + r.stderr).strip())
         if r.returncode:
             return False, f"{' '.join(s[:2])} failed:\n" + "\n".join(out)
-    return True, f"Published {', '.join(slugs)}. GitHub Pages updates in a minute or two."
+    return True, f"Published {what}. factoryfactory.dev redeploys in under a minute."
 
 
 E = html.escape
@@ -164,6 +165,19 @@ def card(r: dict, actions: bool = True) -> str:
             f"<details><summary>source text</summary><pre>{E(r.get('text', '')[:4000])}</pre></details>{status}{btns}</div>")
 
 
+def hammer_card(r: dict) -> str:
+    h = (r.get("verdict") or {}).get("hammer") or {}
+    rid = E(r["id"])
+    job = jobs.get(r["id"])
+    state = f"<p class=meta><b>{E(job['what'])}: {E(job['state'])}</b></p>" if job else ""
+    return (f"<div class=card id='c{rid}'><h2><a href='{E(r['url'])}' rel=noopener>{E(h.get('name', r['title']))}</a></h2>"
+            f"<div class=meta><span class='tag src'>{E(r.get('source', ''))}</span>instead of <b>{E(str(h.get('instead_of')))}</b> · "
+            f"strength {E(str(h.get('strength', '?')))}/3 · by {E(r.get('credit') or '')}</div>"
+            f"<p>{E(h.get('what', ''))}</p><p class=why>Outgrow it when: {E(h.get('outgrow', ''))}</p>{state}"
+            f"<div class=row><form method=post action='/hammer-accept'><input type=hidden name=id value='{rid}'><button class=ok>Add to hammers</button></form>"
+            f"<form method=post action='/hammer-reject'><input type=hidden name=id value='{rid}'><button class=no>Not a hammer</button></form></div></div>")
+
+
 class H(BaseHTTPRequestHandler):
     def send(self, body: bytes, code: int = 200) -> None:
         self.send_response(code)
@@ -195,7 +209,8 @@ class H(BaseHTTPRequestHandler):
         all_rows = rows()
         groups = {"candidates": [r for r in all_rows if r.get("status") == "candidate"],
                   "accepted": [r for r in all_rows if r.get("status") == "accepted"],
-                  "rejected": [r for r in all_rows if r.get("status") == "rejected"]}
+                  "rejected": [r for r in all_rows if r.get("status") == "rejected"],
+                  "hammers": [r for r in all_rows if r.get("hammer_status") == "new"]}
         shown = sorted(groups[view], key=lambda r: r.get("decided", ""), reverse=True) if view in ("accepted", "rejected") else sorted(groups["candidates"],
                        key=lambda r: ((r.get("verdict") or {}).get("novel", False), (r.get("verdict") or {}).get("detail", 0),
                                       r.get("stars", 0)), reverse=True)
@@ -212,9 +227,12 @@ class H(BaseHTTPRequestHandler):
         running = any(j["state"] == "running" for j in jobs.values())
         nav = " ".join(f"<a href='/?view={k}'>{'<b>' if k == view else ''}{k} ({len(g)}){'</b>' if k == view else ''}</a>"
                        for k, g in groups.items())
+        if view == "hammers":
+            shown = sorted(groups["hammers"], key=lambda r: int(((r.get("verdict") or {}).get("hammer") or {}).get("strength", 1)), reverse=True)
+        render = hammer_card if view == "hammers" else (lambda r: card(r, actions=(view == "candidates")))
         body = (f"<header><h1>Factory scout · review</h1><p>Accept drafts a pattern on iona-storage (about a minute). "
                 f"Nothing goes public until you press Publish.</p></header><main><nav>{nav}</nav><p></p>{bar}"
-                + "".join(card(r, actions=(view == "candidates")) for r in shown)
+                + "".join(render(r) for r in shown)
                 + ("" if shown else "<p>Nothing here.</p>") + "</main>")
         self.send(page(body, refresh=running))
 
@@ -238,6 +256,11 @@ class H(BaseHTTPRequestHandler):
             jobs[cid] = {"what": "reject", "state": "queued", "out": "", "at": time.time()}
             work.put((cid, "reject", cmd))
             return self.redirect("/")
+        if self.path in ("/hammer-accept", "/hammer-reject") and cid:
+            verb = "--accept" if self.path == "/hammer-accept" else "--reject"
+            jobs[cid] = {"what": "hammer " + verb[2:], "state": "queued", "out": "", "at": time.time()}
+            work.put((cid, "hammer " + verb[2:], [str(SCOUT), "hammers", cid, verb]))
+            return self.redirect("/?view=hammers")
         if self.path == "/publish":
             work.join()  # don't commit while a draft is being written
             ok, out = publish()

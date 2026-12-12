@@ -1,0 +1,93 @@
+[
+  {
+    "slug": "hyperresearch",
+    "name": "hyperresearch",
+    "url": "https://github.com/jordan-gibbs/hyperresearch",
+    "credit": "jordan-gibbs",
+    "what": "Turns Claude Code or Codex into a deep research agent: one question in, a long report out, with every citation checked against its source.",
+    "instead_of": [
+      "research-factory"
+    ],
+    "outgrow": "you need reports every week, with a shared source policy, a budget per run, and corrections that change how the next report is gathered.",
+    "added": "2026-12-12",
+    "via": "manual"
+  },
+  {
+    "slug": "deep-research",
+    "name": "deep-research",
+    "url": "https://github.com/dzhng/deep-research",
+    "credit": "dzhng",
+    "what": "A small, readable research agent: set breadth and depth, get a markdown report. Easy to read before you trust it.",
+    "instead_of": [
+      "research-factory"
+    ],
+    "outgrow": "the same kind of question keeps coming back and you want each answer checked the same way every time.",
+    "added": "2026-12-12",
+    "via": "manual"
+  },
+  {
+    "slug": "cope",
+    "name": "COPE (Create Once, Post Everywhere)",
+    "url": "https://github.com/sirius93/cope",
+    "credit": "sirius93",
+    "what": "One idea in, a reviewable folder out: X and LinkedIn posts, a blog draft, images and a carousel. It never posts on its own.",
+    "instead_of": [
+      "content-factory"
+    ],
+    "outgrow": "you publish on a calendar, in a house voice, with fact-checks and an editor who signs off on every piece.",
+    "added": "2026-12-12",
+    "via": "manual"
+  },
+  {
+    "slug": "marketingskills-launch",
+    "name": "marketingskills: launch",
+    "url": "https://github.com/coreyhaines31/marketingskills/tree/main/skills/launch",
+    "credit": "Corey Haines",
+    "what": "A skill that plans one launch: a readiness check, owned, rented and borrowed channels, and a launch-day checklist.",
+    "instead_of": [
+      "launch-factory"
+    ],
+    "outgrow": "you launch something every few weeks and want each launch's results to change how the next one runs.",
+    "added": "2026-12-12",
+    "via": "manual"
+  },
+  {
+    "slug": "marketingskills-directory-submissions",
+    "name": "marketingskills: directory submissions",
+    "url": "https://github.com/coreyhaines31/marketingskills/tree/main/skills/directory-submissions",
+    "credit": "Corey Haines",
+    "what": "Picks which directories fit a product and writes its listing copy at the lengths they ask for.",
+    "instead_of": [
+      "launch-factory"
+    ],
+    "outgrow": "you list many products and need a tracker of what was submitted where, and what each listing brought in.",
+    "added": "2026-12-12",
+    "via": "manual"
+  },
+  {
+    "slug": "claude-squad",
+    "name": "claude-squad",
+    "url": "https://github.com/smtg-ai/claude-squad",
+    "credit": "smtg-ai",
+    "what": "Runs several Claude Code, Codex or OpenCode sessions side by side, each in its own git worktree, so they don't trip over each other.",
+    "instead_of": [
+      "software-factory"
+    ],
+    "outgrow": "tickets arrive faster than you can hand them out, and every change needs the same review and test gate before it merges.",
+    "added": "2026-12-12",
+    "via": "manual"
+  },
+  {
+    "slug": "frontend-design",
+    "name": "frontend-design",
+    "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design",
+    "credit": "Anthropic",
+    "what": "A Claude Code skill that gives one page or app a deliberate look: a design plan, a review against template defaults, then the build and a screenshot check. This site's redesign used it.",
+    "instead_of": [
+      "software-factory"
+    ],
+    "outgrow": "you restyle screens across many products every week and need shared design tokens, visual regression checks and a reviewer.",
+    "added": "2026-12-12",
+    "via": "manual"
+  }
+]

@@ -335,3 +335,21 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (max-width: 900px) { .install { grid-template-columns: minmax(0, 1fr); } }
 .meter, .meter-cells { flex-wrap: wrap; }
 @media (max-width: 640px) { .install pre { white-space: pre-wrap; overflow-wrap: anywhere; } }
+
+/* hammers */
+.hammer-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; margin: 22px 0 10px; }
+.hammer-group { border: 1.5px solid var(--line); background: rgba(15,47,87,.6); padding: 16px 18px; }
+.hammer-group h3 { font: 800 24px/1.1 var(--display); margin: 0 0 10px; }
+.hammer-group h3 a { color: var(--ink); text-decoration-color: var(--yellow); }
+.hammer-group ul, .hammer-box ul { list-style: none; padding: 0; margin: 0; }
+.hammer-group li { padding: 10px 0; border-top: 1px solid var(--line); font-size: 15.5px; }
+.hammer-group li a { font-weight: 700; }
+.hammer-group .by, .hammer-box .by { color: var(--ink-dim); font-size: 13px; }
+.hammer-group .outgrow { color: var(--ink-dim); font-size: 14px; }
+.hammer-foot { color: var(--ink-dim); font-size: 15px; }
+.hammer-box { margin: 10px 0 18px; padding: 12px 16px; border-left: 4px solid var(--yellow); background: #efe9d8; font-size: 15px; }
+.hammer-box li { padding: 8px 0 0; }
+.hammer-box a { color: var(--blue); font-weight: 600; }
+.hammer-box .by, .hammer-box .outgrow { color: #5b6470; font-size: 13.5px; }
+.verdict a { color: var(--yellow); }
+@media (max-width: 640px) { .md table { display: block; overflow-x: auto; } .sheet-bar { gap: 6px; } }

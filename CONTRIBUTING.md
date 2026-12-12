@@ -18,6 +18,14 @@ The smallest contribution: seen a repo, post or write-up that runs work like a p
 drafts the pattern (crediting the original author and linking back to the source), and a maintainer reviews it.
 If it's accepted, the commit that publishes it closes your issue.
 
+## Suggest a hammer
+
+A hammer is a single, ready-made tool (a skill, plugin, CLI or small app) that does one factory's job well enough
+that most people shouldn't build the factory. Open a "Suggest a factory link" issue titled `Hammer: <name>` with
+the link and which pattern it stands in for, or add an entry to `hammers/index.json` in a pull request:
+`slug`, `name`, `url` (the original), `credit`, `what` (one sentence), `instead_of` (pattern slugs), `outgrow`
+(when you'd need the factory instead, starting lowercase), `added`. `python3 scripts/check.py` validates it.
+
 ## Add a pattern
 
 1. Start from the template. Either:

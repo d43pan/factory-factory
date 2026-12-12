@@ -67,6 +67,9 @@ Show the recurring units (a short table with the evidence) and anything already 
 4. If something is already automated: audit it too? (see Audit mode)
 
 **If the Hammer Test fails**, say so plainly and offer the hammer instead (a checklist, a script, a template).
+Check the hammers list first: https://factoryfactory.dev/hammers/index.json holds single, ready-made tools
+(skills, plugins, CLIs) filed under the factory each one replaces (`instead_of`). Offer any that fit, with the
+link and credit, and its `outgrow` line so they know when the factory would pay off.
 Ask whether they want that or the factory anyway; don't argue twice. With several picks, design one at a time,
 biggest win first, and keep a `factory/README.md` listing them (the factory floor), sharing one ledger
 folder and one governor where that makes sense.

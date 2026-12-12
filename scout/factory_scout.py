@@ -380,7 +380,8 @@ Reply with one JSON object:
   "novel": true|false,                    // true if it would be a new pattern, false if it's a variant of nearest
   "summary": "one sentence: what goes in, what comes out",
   "why": "one sentence justifying is_factory",
-  "idea": null}}
+  "idea": null,
+  "hammer": null}}
 
 Separately, fill "idea" when the source offers a tool, technique or process idea that could make Factory Factory
 itself better, whether or not it is a factory: its catalog and site, its scout (finding and judging factories),
@@ -388,7 +389,15 @@ its skill (interviewing people, harvesting their work, scaffolding a line), or h
 parts (for example a better quality gate, ledger, feedback loop or governor). Most sources have none: leave it
 null. When there is one: {{"what": "the tool or idea, under 15 words", "improves": "catalog|scout|skill|00-12 part
 number", "proposal": "one sentence: what Factory Factory should change or try", "strength": 1-3}}
-(3 = clearly better than what Factory Factory does now and cheap to try; 1 = interesting, weak evidence)."""
+(3 = clearly better than what Factory Factory does now and cheap to try; 1 = interesting, weak evidence).
+
+Also fill "hammer" when is_factory is false but the source is a single, reusable, ready-to-use tool (a skill,
+plugin, CLI or small app) that does ONE job that a catalog factory does, well enough that someone who only needs
+that job once or now and then should use it instead of building the factory. Not a hammer: frameworks, platforms,
+lists of links, tutorials, anything that isn't usable as it is, or a tool for a job no catalog factory does.
+Most sources have none: leave it null. When there is one: {{"name": "the tool's name", "what": "what it does,
+one sentence, under 30 words", "instead_of": "slug of the catalog pattern whose job it does", "outgrow": "one
+sentence starting lowercase: when you'd need the factory instead", "strength": 1-3}}."""
 
 
 def catalog() -> list[dict]:
@@ -470,6 +479,8 @@ def cmd_scan(a) -> int:
                 it["status"] = "candidate" if is_candidate(v) or it["source"] == "suggested" else "screened-out"
                 if isinstance(v.get("idea"), dict) and v["idea"].get("proposal"):
                     it["idea_status"] = "new"  # an improvement idea for Factory Factory itself
+                if not v.get("is_factory") and is_hammer(v.get("hammer")):
+                    it["hammer_status"] = "new"  # a single tool for the hammers list, waiting for review
             except (flows.FlowError, ValueError, KeyError) as e:
                 it["status"], it["error"] = "new", str(e)[:200]
                 notes.append(f"judge failed on {it['id']}: {str(e)[:100]}")
@@ -500,6 +511,12 @@ def write_digest(cands, notes, gathered, new, judged, spent) -> Path:
                   f"- {v.get('summary', '')}",
                   f"- detail {v.get('detail')}/5 · parts {', '.join(v.get('parts_described') or [])} · "
                   f"nearest {v.get('nearest')} · {'new pattern' if v.get('novel') else 'variant'}", ""]
+    hs = [r for r in load().values() if r.get("hammer_status") == "new"]
+    if hs:
+        lines += ["## Hammer candidates", "", "Single tools that could replace a factory for one-off jobs. Approve on the review page.", ""]
+        lines += [f"- **{r['verdict']['hammer'].get('name')}** instead of {r['verdict']['hammer'].get('instead_of')}: "
+                  f"{r['verdict']['hammer'].get('what')} · [{r['title'][:60]}]({r['url']}) · `{r['id']}`" for r in hs[:12]]
+        lines.append("")
     ideas = [r for r in load().values() if r.get("idea_status") == "new"]
     if ideas:
         lines += ["## Ideas to improve Factory Factory", "",
@@ -871,6 +888,48 @@ def cmd_add(a) -> int:
     return 0
 
 
+HAMMERS = REPO / "hammers" / "index.json"
+
+
+def is_hammer(h) -> bool:
+    return isinstance(h, dict) and bool(h.get("name")) and bool(h.get("what")) and \
+        h.get("instead_of") in {c["slug"] for c in catalog()}
+
+
+def cmd_hammers(a) -> int:
+    """Hammer candidates: `hammers` lists them; `hammers <id> --accept|--reject` files one."""
+    rows = load()
+    if a.id:
+        r = rows.get(a.id)
+        if not r or not r.get("hammer_status"):
+            sys.exit(f"no hammer candidate {a.id}")
+        if a.accept:
+            h = r["verdict"]["hammer"]
+            listed = json.loads(HAMMERS.read_text()) if HAMMERS.exists() else []
+            url = r.get("original") if str(r.get("original", "")).startswith("https://") and "linkedin.com" not in r.get("original", "") else r["url"]
+            slug = re.sub(r"[^a-z0-9]+", "-", h["name"].lower()).strip("-")[:40] or r["id"]
+            if any(x["slug"] == slug or x["url"] == url for x in listed):
+                sys.exit(f"{slug} is already on the hammers list")
+            listed.append({"slug": slug, "name": h["name"], "url": url, "credit": r.get("credit") or url.split("/")[3],
+                           "what": h["what"], "instead_of": [h["instead_of"]], "outgrow": h.get("outgrow", ""),
+                           "added": dt.date.today().isoformat(), "via": "scout"})
+            HAMMERS.parent.mkdir(exist_ok=True)
+            HAMMERS.write_text(json.dumps(listed, indent=2, ensure_ascii=False) + "\n")
+            r["hammer_status"] = "accepted"
+        elif a.reject:
+            r["hammer_status"] = "rejected"
+        save(rows)
+        print(f"{a.id}: {r['hammer_status']}")
+        return 0
+    hs = [r for r in rows.values() if r.get("hammer_status") == "new"]
+    for r in sorted(hs, key=lambda r: -int((r["verdict"].get("hammer") or {}).get("strength", 1))):
+        h = r["verdict"]["hammer"]
+        print(f"{r['id']} {h.get('strength', '?')}/3 instead of {h.get('instead_of')}: {h.get('name')}\n    {h.get('what')}\n    {r['url']}")
+    if not hs:
+        print("no hammer candidates")
+    return 0
+
+
 def cmd_ideas(a) -> int:
     """Improvement ideas for Factory Factory itself. `ideas` lists new ones; `ideas <id> --done|--drop` files one."""
     rows = load()
@@ -954,11 +1013,13 @@ def main() -> int:
     s = sub.add_parser("ideas", help="improvement ideas for Factory Factory itself")
     s.add_argument("id", nargs="?"); s.add_argument("--done", action="store_true"); s.add_argument("--drop", action="store_true")
     s.add_argument("--all", action="store_true")
+    s = sub.add_parser("hammers", help="single tools for the hammers list")
+    s.add_argument("id", nargs="?"); s.add_argument("--accept", action="store_true"); s.add_argument("--reject", action="store_true")
     s = sub.add_parser("add", help="put links straight into review")
     s.add_argument("urls", nargs="+"); s.add_argument("--note"); s.add_argument("--by", default="maintainer")
     a = ap.parse_args()
     return {"scan": cmd_scan, "review": cmd_review, "show": cmd_show, "accept": cmd_accept,
-            "reject": cmd_reject, "eval": cmd_eval, "add": cmd_add, "ideas": cmd_ideas}[a.cmd](a)
+            "reject": cmd_reject, "eval": cmd_eval, "add": cmd_add, "ideas": cmd_ideas, "hammers": cmd_hammers}[a.cmd](a)
 
 
 if __name__ == "__main__":

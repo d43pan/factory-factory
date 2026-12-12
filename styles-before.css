@@ -276,3 +276,21 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (max-width: 900px) { .install { grid-template-columns: minmax(0, 1fr); } }
 .meter, .meter-cells { flex-wrap: wrap; }
 @media (max-width: 640px) { .install pre { white-space: pre-wrap; overflow-wrap: anywhere; } }
+
+/* hammers (added after the design pass; drawn in the original style) */
+.hammer-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; margin: 22px 0 10px; }
+.hammer-group { border: 1.5px solid var(--line); background: rgba(11,42,74,.5); padding: 16px; }
+.hammer-group h3 { font: 700 15px var(--mono); text-transform: uppercase; margin: 0 0 8px; }
+.hammer-group h3 a { color: var(--ink); }
+.hammer-group ul, .hammer-box ul { list-style: none; padding: 0; margin: 0; }
+.hammer-group li { padding: 10px 0; border-top: 1px dashed var(--line); font-size: 15px; }
+.hammer-group li a { font: 700 14px var(--mono); }
+.hammer-group .by, .hammer-box .by { color: var(--ink-dim); font: 11px var(--mono); }
+.hammer-group .outgrow { color: var(--ink-dim); font-size: 14px; }
+.hammer-foot { color: var(--ink-dim); font-size: 15px; }
+.hammer-box { margin: 10px 0 18px; padding: 10px 14px; border-left: 4px solid var(--yellow); background: #efe9d8; font-size: 15px; }
+.hammer-box li { padding: 8px 0 0; }
+.hammer-box a { color: var(--blue); }
+.hammer-box .outgrow { color: #5b6470; font-size: 13.5px; }
+.verdict a { color: var(--yellow); }
+@media (max-width: 640px) { .md table { display: block; overflow-x: auto; } .sheet-bar { gap: 6px; } }

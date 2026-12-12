@@ -221,7 +221,7 @@
     const v = $("#verdict");
     if (state.hammer) {
       v.className = "verdict hammer";
-      v.textContent = "Output: a hammer. Part 00 says you don't need a factory. Go build the spice rack.";
+      v.innerHTML = 'Output: a hammer. Part 00 says you don\'t need a factory. <a href="#hammers">Pick a hammer</a> and go build the spice rack.';
       return;
     }
     const d = defects();
@@ -346,6 +346,7 @@
   const STATUS_LABEL = { template: "template", draft: "draft", "field-tested": "field-tested", "in-production": "in production", cautionary: "cautionary" };
   const cache = {};
   let catalog = [];
+  let hammers = [];  // hammers/index.json: single tools for when the Hammer Test says no factory
   const getMd = async (slug) => cache[slug] ??= fetch(`patterns/${slug}.md`).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); });
 
   function flash(btn, text) { const o = btn.textContent; btn.textContent = text; setTimeout(() => (btn.textContent = o), 1400); }
@@ -367,6 +368,7 @@
     $("#viewer").hidden = false;
     $("#viewer-file").textContent = `patterns/${slug}.md`;
     $("#viewer-body").innerHTML = renderMd(md);
+    insertHammerBox(slug);
     const dl = $("#download-md"); dl.href = `patterns/${slug}.md`; dl.setAttribute("download", `${slug}.md`);
     $("#viewer").dataset.slug = slug;
     const parent = meta.based_on && catalog.find((c) => c.slug === meta.based_on);
@@ -383,6 +385,30 @@
     document.querySelectorAll(".card").forEach((c) => c.setAttribute("aria-current", String(c.dataset.slug === slug)));
     if (scroll) $("#viewer").scrollIntoView({ behavior: "smooth", block: "start" });
   }
+  const hammerItem = (h) => `<li><a href="${esc(h.url)}" rel="noopener">${esc(h.name)}</a> <span class="by">by ${esc(h.credit)}</span><br>${esc(h.what)}<br><span class="outgrow">Outgrow it when: ${esc(h.outgrow)}</span></li>`;
+  function renderHammers() {
+    const box = $("#hammer-list");
+    if (!box) return;
+    const groups = catalog.map((c) => ({ c, hs: hammers.filter((h) => (h.instead_of || []).includes(c.slug)) })).filter((g) => g.hs.length);
+    box.innerHTML = groups.length ? groups.map(({ c, hs }) =>
+      `<div class="hammer-group" id="hammers-${esc(c.slug)}"><h3>Instead of a <a href="#pattern/${esc(c.slug)}">${esc(c.title)}</a></h3><ul>${hs.map(hammerItem).join("")}</ul></div>`).join("")
+      : "<p>No hammers listed yet.</p>";
+  }
+  function insertHammerBox(slug) {
+    const hs = hammers.filter((h) => (h.instead_of || []).includes(slug));
+    const body = $("#viewer-body");
+    const h00 = [...body.querySelectorAll("h2")].find((h) => /^00\b/.test(h.textContent));
+    if (!h00) return;
+    let end = h00.nextElementSibling;
+    while (end && end.tagName !== "H2" && end.tagName !== "HR") end = end.nextElementSibling;
+    const box = document.createElement("aside");
+    box.className = "hammer-box";
+    box.innerHTML = hs.length
+      ? `<b>Failed the Hammer Test? Try a hammer first.</b><ul>${hs.map(hammerItem).join("")}</ul>`
+      : `<b>Failed the Hammer Test?</b> No hammer is listed for this one yet. <a href="#hammers">See the hammers</a>, or suggest one.`;
+    body.insertBefore(box, end);
+  }
+
   $("#copy-md").addEventListener("click", async (e) => copy(await getMd($("#viewer").dataset.slug), e.currentTarget));
   $("#fork-md").addEventListener("click", () => { $("#start-from").value = $("#viewer").dataset.slug; loadBuilder($("#viewer").dataset.slug, true); $("#build").scrollIntoView({ behavior: "smooth" }); });
   $("#close-viewer").addEventListener("click", () => { $("#viewer").hidden = true; history.replaceState(null, "", "#patterns"); document.querySelectorAll(".card").forEach((c) => c.setAttribute("aria-current", "false")); });
@@ -495,6 +521,7 @@
   async function boot() {
     try {
       catalog = await fetch("patterns/index.json").then((r) => r.json());
+      hammers = await fetch("hammers/index.json").then((r) => (r.ok ? r.json() : [])).catch(() => []);
       template = parseSections(await getMd("factory-factory"));
     } catch {
       $("#catalog").innerHTML = `<p class="mono">Couldn't load <code>patterns/</code>. Serve this folder over HTTP (for example <code>python3 -m http.server</code>) rather than opening the file directly.</p>`;
@@ -503,8 +530,11 @@
     $("#catalog").innerHTML = catalog.map((c) =>
       `<button type="button" class="card" data-slug="${esc(c.slug)}"><span class="k">${esc(c.kind)}</span><b class="st st-${esc(c.status)}">${esc(STATUS_LABEL[c.status] || c.status)}</b><h3>${esc(c.title)}</h3><p>${esc(c.blurb)}</p><span class="by">by ${esc(c.author)}</span></button>`).join("");
     document.querySelectorAll(".card").forEach((b) => b.addEventListener("click", () => { history.replaceState(null, "", `#pattern/${b.dataset.slug}`); openPattern(b.dataset.slug); }));
+    renderHammers();
     $("#start-from").innerHTML = catalog.map((c) => `<option value="${esc(c.slug)}">${esc(c.title)}</option>`).join("");
 
+    const sh = $("#suggest-hammer");
+    if (sh && REPO) { sh.href = gh(`issues/new?template=suggest-link.yml&title=${encodeURIComponent("Hammer: ")}`); sh.target = "_blank"; sh.rel = "noopener"; }
     const sl = $("#suggest-link");
     if (sl && REPO) { sl.href = gh("issues/new?template=suggest-link.yml"); sl.target = "_blank"; sl.rel = "noopener"; }
     $("#contrib-links").innerHTML = REPO
