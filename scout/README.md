@@ -45,6 +45,23 @@ To run it elsewhere, replace `flows.complete` with any OpenAI-compatible client.
 Accepted patterns are paraphrased, never copied, and their catalog entry records `source` (the link) and
 `credit` (who described it). The site shows "inspired by …" on the pattern.
 
+## How accept drafts a pattern
+
+1. **Read the whole source.** For a GitHub repo: the README, every `SKILL.md`, `AGENTS.md`/`CLAUDE.md`, and the
+   markdown under `skills/`, `prompts/`, `docs/` and `evals/` (up to about 70,000 characters), all from one commit.
+   For a post: its stored text.
+2. **Draft** in the 13-part format, keeping exact checks, numbers and steps. Where a station or check matches a
+   sub-skill, script or doc in the repo, the draft links it in place, and a `## Sources` section at the end
+   lists the files worth reading next to each part. Every link is pinned to that commit, and a path the repo
+   doesn't have is dropped, never guessed.
+3. **Check what was lost.** A second call lists the source's 25 most important specifics and marks each kept,
+   blurred, lost or wrong. Anything not kept goes back for one revision; the revision is used only if it keeps more.
+4. **Check the wording.** Runs of 10+ words copied from the source go back once to be reworded.
+5. `scripts/check.py` must pass at every step. The scores are stored with the candidate and shown on the
+   review page.
+
+`accept <id> --redraft` redoes an accepted pattern in place.
+
 ## Review page
 
 `scout/review_server.py` serves a phone-friendly review page on the tailnet at http://100.64.0.1:8199/

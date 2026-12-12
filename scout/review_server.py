@@ -106,7 +106,7 @@ def page(body: str, refresh: bool = False) -> bytes:
             f"{head}<title>Scout review</title><style>{CSS}</style></head><body>{body}</body></html>").encode()
 
 
-def became(slug: str) -> str:
+def became(slug: str, au: dict | None = None) -> str:
     """What an accepted link turned into: the pattern's catalog entry, how much was guessed, live or not."""
     try:
         entry = next((c for c in json.loads((REPO / "patterns" / "index.json").read_text()) if c["slug"] == slug), None)
@@ -119,7 +119,10 @@ def became(slug: str) -> str:
     return (f"<div class=became><div class=meta>became ↓ · {E(where)}</div>"
             f"<h3><a href='{E(SITE)}#pattern/{E(slug)}'>{E(entry['title'] if entry else slug)}</a></h3>"
             f"<p>{E(entry['blurb'] if entry else '')}</p>"
-            f"<div class=meta>{guessed} points marked “(suggested)”, i.e. not from the source · based on "
+            + (f"<div class=meta>Source check: <b>{au.get('kept')}/25 facts kept</b>, {au.get('blurred')} blurred, "
+               f"{au.get('lost')} lost, {au.get('wrong')} wrong · {md.count('](https://github.com/')} links into the source"
+               f" · {au.get('copied_runs', 0)} word-for-word runs</div>" if au and au.get('kept') is not None else "")
+            + f"<div class=meta>{guessed} points marked “(suggested)”, i.e. not from the source · based on "
             f"{E((entry or {}).get('based_on') or '-')}</div>"
             f"<div class=row><a href='{E(SITE)}#pattern/{E(slug)}'>Read it on the site →</a>"
             f"<a href='/raw/{E(slug)}'>Raw markdown</a></div></div>")
@@ -147,7 +150,7 @@ def card(r: dict, actions: bool = True) -> str:
                 f"<form method=post action='/reject'><input type=hidden name=id value='{rid}'>"
                 f"<input type=text name=why placeholder='why (optional)'><button class=no>Reject</button></form></div>")
     if r.get("pattern"):
-        btns += became(r["pattern"])
+        btns += became(r["pattern"], r.get("audit"))
     return (f"<div class=card id='c{E(r['id'])}'><h2><a href='{E(r['url'])}' target=_blank rel=noopener>{E(r.get('title') or r['url'])}</a></h2>"
             f"<div class=meta>{E(r.get('credit', ''))} · {E(r.get('date', ''))}{stars}</div><div>{tags}</div>"
             f"<p><b>{E(v.get('product') or '')}</b><br>{E(v.get('summary') or '')}</p><p class=why>{E(v.get('why') or '')}</p>"
