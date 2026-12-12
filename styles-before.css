@@ -294,3 +294,18 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .hammer-box .outgrow { color: #5b6470; font-size: 13.5px; }
 .verdict a { color: var(--yellow); }
 @media (max-width: 640px) { .md table { display: block; overflow-x: auto; } .sheet-bar { gap: 6px; } }
+
+/* how to use it */
+.flow { list-style: none; padding: 0; margin: 24px 0 8px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.flow li { border: 1.5px solid var(--line); padding: 16px 16px 14px; background: rgba(11,42,74,.45); position: relative; }
+.flow li:nth-child(3) { border-color: var(--yellow); }
+.flow h3 { margin: 6px 0 8px; }
+.flow p { margin: 0; font-size: 15px; color: var(--ink-dim); }
+.uses-h { margin: 30px 0 10px; }
+.uses { list-style: none; padding: 0; margin: 0 0 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+.uses li { border-top: 1px solid var(--line); padding: 11px 0; }
+.uses b { display: block; color: var(--ink); }
+.uses span { color: var(--ink-dim); font-size: 15px; }
+@media (max-width: 900px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .flow, .uses { grid-template-columns: minmax(0, 1fr); } }
+.flow h3, .uses-h { font: 700 15px/1.25 var(--mono); text-transform: uppercase; }

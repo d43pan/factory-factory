@@ -40,6 +40,7 @@
     <nav>
       <a href="#story">The story</a>
       <a href="#blueprint">The blueprint</a>
+      <a href="#how">How to use it</a>
       <a href="#patterns">Patterns</a>
       <a href="#hammers">Hammers</a>
       <a href="#build">Build yours</a>
@@ -61,8 +62,30 @@
   <p class="moral">Twenty years later we build factories on purpose: software factories, relevance factories, content factories. Some of them really should be hammers. If you're building a factory, you'll usually need the same 12 parts.</p>
 </section>
 
+<section id="how" class="wrap">
+  <h2><span class="tag">§2</span> How to use it</h2>
+  <p class="intro">Factory Factory is a skill for your coding agent plus this catalog. You point it at your own work, it finds what you keep doing, and for each job it tells you honestly whether you need a factory or just a hammer.</p>
+  <ol class="flow">
+    <li><span class="rung">1</span><h3>Point it at your work</h3><p><a href="#install">Install the skill</a> and pick one project, several, or everything, and how far back. With your yes it also reads your past requests to coding agents. Nothing leaves your machine.</p></li>
+    <li><span class="rung">2</span><h3>See what recurs</h3><p>It lists the 3 to 7 jobs you keep repeating, with the evidence: how often, in which projects, and where they go wrong.</p></li>
+    <li><span class="rung">3</span><h3>Run the Hammer Test</h3><p>Is the output made often, defined well enough to check, and worth a line? If not, it hands you a <a href="#hammers">hammer</a> and stops.</p></li>
+    <li><span class="rung">4</span><h3>See how others do it</h3><p>It finds people who already make the same thing as a line and says what to copy, adapt or skip, linking and crediting each one.</p></li>
+    <li><span class="rung">5</span><h3>Design it in 13 parts</h3><p>Starting from the nearest <a href="#patterns">pattern</a>, it drafts each part and asks you multiple-choice questions for the decisions that matter.</p></li>
+    <li><span class="rung">6</span><h3>Scaffold, run, report back</h3><p>It can write a runnable skeleton with a ledger, a quality gate, budget caps and a kill switch. After a few weeks, a field report improves the pattern for the next person.</p></li>
+  </ol>
+  <h3 class="uses-h">Use it when you want to…</h3>
+  <ul class="uses">
+    <li><b>Find what you keep doing</b><span>“Look at everything I've done in the last 90 days and turn the recurring parts into a factory.”</span></li>
+    <li><b>Decide if it's worth automating</b><span>“Is writing our release notes worth a factory?” Often the answer is a hammer.</span></li>
+    <li><b>Learn or copy from others</b><span>“Find how other people run a research report line and what I should copy.”</span></li>
+    <li><b>Audit a pipeline you already run</b><span>“Audit our content pipeline.” It scores all 13 parts present, weak or missing, gaps that cost money first.</span></li>
+    <li><b>Start from a pattern, no install</b><span>Open a <a href="#patterns">pattern</a>, press <i>Use as starting point</i>, and fill the parts in the <a href="#build">builder</a> right here.</span></li>
+    <li><b>Just get the job done once</b><span>Skip the factory. Pick a tool from the <a href="#hammers">hammers</a>.</span></li>
+  </ul>
+</section>
+
 <section id="blueprint" class="wrap">
-  <h2><span class="tag">§2</span> The blueprint</h2>
+  <h2><span class="tag">§3</span> The blueprint</h2>
   <p class="intro">What an abstract factory factory has to contain for a proper factory to come out the other end. <strong>Click a part</strong> to read its spec, then pull it out and see what you get instead.</p>
   <div class="bp">
     <div class="bp-stage">
@@ -85,7 +108,7 @@
 </section>
 
 <section id="patterns" class="wrap">
-  <h2><span class="tag">§3</span> Patterns</h2>
+  <h2><span class="tag">§4</span> Patterns</h2>
   <p class="intro">Each pattern is one markdown file with the same thirteen numbered sections (00–12), so you can compare them side by side, copy one into your repo, or hand it to an agent as the spec.</p>
   <div id="catalog" class="catalog"></div>
   <article id="viewer" class="sheet" hidden>
@@ -105,14 +128,14 @@
 </section>
 
 <section id="hammers" class="wrap">
-  <h2><span class="tag">§4</span> Hammers</h2>
+  <h2><span class="tag">§5</span> Hammers</h2>
   <p class="intro">When the Hammer Test says you don't need a factory, you still need a tool. These are single, reusable tools that do the job once, well, listed under the factory they save you from building, with a note on when you'd outgrow each one. Every one links to the original and credits who made it.</p>
   <div id="hammer-list" class="hammer-list"></div>
   <p class="hammer-foot">Know a good hammer? <a id="suggest-hammer" href="#contribute">Suggest it</a>. The weekly scout also flags single tools it finds, and a person approves each one.</p>
 </section>
 
 <section id="build" class="wrap">
-  <h2><span class="tag">§5</span> Build yours</h2>
+  <h2><span class="tag">§6</span> Build yours</h2>
   <p class="intro">This part of the page is the factory factory. Pick a starting pattern, fill in the parts, and download <code>factory.md</code>.</p>
   <div class="install" id="install">
     <div>
@@ -154,7 +177,7 @@
   </div>
 </section>
 <section id="contribute" class="wrap">
-  <h2><span class="tag">§6</span> Contribute</h2>
+  <h2><span class="tag">§7</span> Contribute</h2>
   <p class="intro">The catalog grows the way a factory should: new designs come in, people run them, and what they learn goes back into the patterns. Every pattern carries a status, and it moves up only when someone other than its author reports running it.</p>
   <div class="contrib">
     <div class="contrib-card">

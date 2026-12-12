@@ -89,5 +89,70 @@
     "outgrow": "you restyle screens across many products every week and need shared design tokens, visual regression checks and a reviewer.",
     "added": "2026-12-12",
     "via": "manual"
+  },
+  {
+    "slug": "banned-patterns",
+    "name": "banned_patterns.py",
+    "url": "https://github.com/agilepeter/agent-factory",
+    "credit": "agilepeter",
+    "what": "Standalone stdlib scanner and git hook that catch hardcoded secrets, debug statements and placeholder text before commit.",
+    "instead_of": [
+      "software-factory"
+    ],
+    "outgrow": "when you need the whole ticket-to-reviewed-PR line, not just a pre-commit secret scan.",
+    "added": "2026-12-12",
+    "via": "scout"
+  },
+  {
+    "slug": "impeccable-loop",
+    "name": "Impeccable Loop",
+    "url": "https://x.com/pbakaus/status/2131166792148210148",
+    "credit": "pbakaus",
+    "what": "Pops a card on your screen when a coding agent needs a human judgment call; pick an option, annotate a screenshot, or Touch ID to resume it.",
+    "instead_of": [
+      "software-factory"
+    ],
+    "outgrow": "when you need the whole line — intake, station routing, review and shipping — not just the human checkpoint inside it.",
+    "added": "2026-12-12",
+    "via": "scout"
+  },
+  {
+    "slug": "floorplan",
+    "name": "Floorplan",
+    "url": "https://github.com/haydenschmitty/floorplan",
+    "credit": "haydenschmitty",
+    "what": "Reads a codebase and draws an interactive, plain-English map of its parts, files, endpoints and cross-repo requests, plus a security health check.",
+    "instead_of": [
+      "gap-analysis-factory"
+    ],
+    "outgrow": "when you need the map to feed a repeatable line that keeps re-checking gaps against a goal and ships a sourced report each time.",
+    "added": "2026-12-12",
+    "via": "scout"
+  },
+  {
+    "slug": "rea-reconstruction-companion",
+    "name": "REA Reconstruction Companion",
+    "url": "https://github.com/ShadowSwaps/REA-Reconstruction-Companion",
+    "credit": "ShadowSwaps",
+    "what": "An agent skill that turns evidence about existing software into requirements, a reconstruction plan, an optional rebuild and validation checks.",
+    "instead_of": [
+      "software-factory"
+    ],
+    "outgrow": "when you need many reconstructions or ongoing changes flowing through repeatable stations with a standing review gate rather than one guided rebuild.",
+    "added": "2026-12-12",
+    "via": "scout"
+  },
+  {
+    "slug": "glowup-ui",
+    "name": "Glowup UI",
+    "url": "https://github.com/avivgerz-hue/glowup-ui",
+    "credit": "avivgerz-hue",
+    "what": "Agent skill that redesigns an existing web app's layout, type and navigation while preserving routes, content and behavior, checked with before/after screenshots.",
+    "instead_of": [
+      "software-factory"
+    ],
+    "outgrow": "when the redesign is one ticket among many and you need the full intake-to-reviewed-PR line with gates, ledger and governor.",
+    "added": "2026-12-12",
+    "via": "scout"
   }
 ]
