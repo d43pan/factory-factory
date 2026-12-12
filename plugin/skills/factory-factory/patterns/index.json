@@ -1,0 +1,90 @@
+[
+  {
+    "slug": "factory-factory",
+    "title": "The Abstract Factory Factory",
+    "kind": "Template",
+    "blurb": "The blank twelve-part blueprint, plus the Hammer Test. Start here if nothing else fits.",
+    "author": "Factory Factory",
+    "status": "template"
+  },
+  {
+    "slug": "factory-factory-factory",
+    "title": "Factory Factory Factory",
+    "kind": "Meta",
+    "blurb": "Links to factories found in the wild go in; reviewed, credited 13-part patterns come out. The line that builds this catalog.",
+    "author": "Factory Factory",
+    "status": "draft",
+    "based_on": "factory-factory"
+  },
+  {
+    "slug": "software-factory",
+    "title": "Software Factory",
+    "kind": "Build",
+    "blurb": "Tickets in, reviewed pull requests out. Coding agents at the stations, humans at the gate.",
+    "author": "Factory Factory",
+    "status": "draft",
+    "based_on": "factory-factory"
+  },
+  {
+    "slug": "relevance-factory",
+    "title": "Relevance Factory",
+    "kind": "Rank",
+    "blurb": "A firehose in, a ranked and explained shortlist per reader out, retuned by what readers do.",
+    "author": "Factory Factory",
+    "status": "draft",
+    "based_on": "factory-factory"
+  },
+  {
+    "slug": "content-factory",
+    "title": "Content Factory",
+    "kind": "Write",
+    "blurb": "An editorial calendar in, fact-checked pieces in the house voice out. The editor signs every one.",
+    "author": "Factory Factory",
+    "status": "draft",
+    "based_on": "factory-factory"
+  },
+  {
+    "slug": "research-factory",
+    "title": "Research Factory",
+    "kind": "Know",
+    "blurb": "Questions in, sourced briefs out: plan, gather, extract, synthesize, verify.",
+    "author": "Factory Factory",
+    "status": "draft",
+    "based_on": "factory-factory"
+  },
+  {
+    "slug": "eval-factory",
+    "title": "Eval Factory",
+    "kind": "Check",
+    "blurb": "Builds the quality gates for your other factories. Failures in, versioned eval suites out.",
+    "author": "Factory Factory",
+    "status": "draft",
+    "based_on": "factory-factory"
+  },
+  {
+    "slug": "post-launch-factory",
+    "title": "Post-Launch Factory",
+    "kind": "Operate",
+    "blurb": "Your software is live: now what? A weekly sweep of health, safety, usage, users, distribution and money, turned into actions that each name the metric they should move.",
+    "author": "Factory Factory",
+    "status": "draft",
+    "based_on": "factory-factory"
+  },
+  {
+    "slug": "gap-analysis-factory",
+    "title": "Gap Analysis Factory",
+    "kind": "Compare",
+    "blurb": "A topic and your project in, a sourced gap analysis out: what good looks like, what you have, and which gaps are worth closing first.",
+    "author": "Factory Factory",
+    "status": "draft",
+    "based_on": "factory-factory"
+  },
+  {
+    "slug": "hammer-factory",
+    "title": "Hammer Factory",
+    "kind": "Warning",
+    "blurb": "A worked example of failing part 00. You need one spice rack. Buy a hammer.",
+    "author": "Factory Factory",
+    "status": "cautionary"
+  }
+]
