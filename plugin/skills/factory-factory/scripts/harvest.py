@@ -310,6 +310,15 @@ def main() -> int:
 
     repos = [Path(r).expanduser().resolve() for r in a.repos] + (find_repos() if a.all_repos else [])
     repos = sorted(set(r for r in repos if (r / ".git").exists()))
+    # worktrees and clones of one repo share history: keep one checkout per repo (a main checkout if present)
+    by_common = {}
+    for r in repos:
+        # clones share their first commit; worktrees share it too
+        g = (subprocess.run(["git", "-C", str(r), "rev-list", "--max-parents=0", "HEAD"],
+                            capture_output=True, text=True).stdout.split() or [str(r)])[-1]
+        if g not in by_common or (r / ".git").is_dir():
+            by_common[g] = r
+    repos = sorted(by_common.values())
     srcs = SOURCES if a.sessions == "all" else [] if a.sessions == "none" else a.sessions.split(",")
 
     if a.list:

@@ -68,6 +68,20 @@ the candidate keeps it as `original`; the pattern's Sources section and catalog 
 and the site shows "original post" beside the credit. For a LinkedIn post, the scout finds the repo it's about
 from the post's URL alone (author handle + slug matched against that GitHub user's repos); it never loads the post.
 
+## Ideas to improve Factory Factory
+
+The judge also asks of every source, factory or not: does it show a tool or process idea that would
+make Factory Factory itself better (the catalog, the scout, the skill, or how any factory does one of
+the 13 parts)? Most sources have none. When one does, the row gets an `idea` (what, which part it
+improves, a one-sentence proposal, strength 1–3) and the weekly digest lists the strongest under
+"Ideas to improve Factory Factory".
+
+    scout/factory_scout.py ideas              # new ideas, strongest first
+    scout/factory_scout.py ideas <id> --done  # adopted
+    scout/factory_scout.py ideas <id> --drop  # not for us
+
+Ideas are proposals only: nothing changes until someone makes the change and marks it done.
+
 ## Review page
 
 `scout/review_server.py` serves a phone-friendly review page on the tailnet at http://100.64.0.1:8199/

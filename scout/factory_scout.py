@@ -379,7 +379,16 @@ Reply with one JSON object:
   "nearest": "slug of the closest existing catalog pattern, or null",
   "novel": true|false,                    // true if it would be a new pattern, false if it's a variant of nearest
   "summary": "one sentence: what goes in, what comes out",
-  "why": "one sentence justifying is_factory"}}"""
+  "why": "one sentence justifying is_factory",
+  "idea": null}}
+
+Separately, fill "idea" when the source offers a tool, technique or process idea that could make Factory Factory
+itself better, whether or not it is a factory: its catalog and site, its scout (finding and judging factories),
+its skill (interviewing people, harvesting their work, scaffolding a line), or how any factory does one of the
+parts (for example a better quality gate, ledger, feedback loop or governor). Most sources have none: leave it
+null. When there is one: {{"what": "the tool or idea, under 15 words", "improves": "catalog|scout|skill|00-12 part
+number", "proposal": "one sentence: what Factory Factory should change or try", "strength": 1-3}}
+(3 = clearly better than what Factory Factory does now and cheap to try; 1 = interesting, weak evidence)."""
 
 
 def catalog() -> list[dict]:
@@ -459,6 +468,8 @@ def cmd_scan(a) -> int:
                 it["verdict"] = v
                 # a person suggested it, so a person decides: suggestions always reach the review page
                 it["status"] = "candidate" if is_candidate(v) or it["source"] == "suggested" else "screened-out"
+                if isinstance(v.get("idea"), dict) and v["idea"].get("proposal"):
+                    it["idea_status"] = "new"  # an improvement idea for Factory Factory itself
             except (flows.FlowError, ValueError, KeyError) as e:
                 it["status"], it["error"] = "new", str(e)[:200]
                 notes.append(f"judge failed on {it['id']}: {str(e)[:100]}")
@@ -489,6 +500,15 @@ def write_digest(cands, notes, gathered, new, judged, spent) -> Path:
                   f"- {v.get('summary', '')}",
                   f"- detail {v.get('detail')}/5 · parts {', '.join(v.get('parts_described') or [])} · "
                   f"nearest {v.get('nearest')} · {'new pattern' if v.get('novel') else 'variant'}", ""]
+    ideas = [r for r in load().values() if r.get("idea_status") == "new"]
+    if ideas:
+        lines += ["## Ideas to improve Factory Factory", "",
+                  "Tools and process ideas the scout found this week (most from things that aren't factories).", ""]
+        for r in sorted(ideas, key=lambda r: -int((r["verdict"].get("idea") or {}).get("strength", 1)))[:12]:
+            i = r["verdict"]["idea"]
+            lines.append(f"- **{i.get('what', '')}** ({i.get('improves', '')}, strength {i.get('strength', '?')}): "
+                         f"{i.get('proposal', '')} · [{r['title'][:60]}]({r['url']}) · `{r['id']}`")
+        lines.append("")
     if notes:
         lines += ["## Notes", *[f"- {n}" for n in notes], ""]
     p.write_text("\n".join(lines))
@@ -851,6 +871,28 @@ def cmd_add(a) -> int:
     return 0
 
 
+def cmd_ideas(a) -> int:
+    """Improvement ideas for Factory Factory itself. `ideas` lists new ones; `ideas <id> --done|--drop` files one."""
+    rows = load()
+    if a.id:
+        r = rows.get(a.id)
+        if not r or not r.get("idea_status"):
+            sys.exit(f"no idea {a.id}")
+        r["idea_status"] = "done" if a.done else "dropped" if a.drop else r["idea_status"]
+        save(rows)
+        print(f"{a.id}: {r['idea_status']}")
+        return 0
+    ideas = [r for r in rows.values() if r.get("idea_status") == ("new" if not a.all else r.get("idea_status"))
+             and r.get("idea_status")]
+    for r in sorted(ideas, key=lambda r: -int((r["verdict"].get("idea") or {}).get("strength", 1))):
+        i = r["verdict"]["idea"]
+        print(f"{r['id']} [{r['idea_status']}] {i.get('strength', '?')}/3 {i.get('improves', '')}: {i.get('what', '')}\n"
+              f"    {i.get('proposal', '')}\n    {r['url']}")
+    if not ideas:
+        print("no ideas yet")
+    return 0
+
+
 def cmd_eval(a) -> int:
     cases = [json.loads(l) for l in (HERE / "evals" / "judge-cases.jsonl").read_text().splitlines() if l.strip()]
     models = a.models.split(",") if a.models else [flows.spec(FLOW)["model"]]
@@ -909,11 +951,14 @@ def main() -> int:
     s.add_argument("--redraft", action="store_true", help="redo an accepted candidate's pattern in place")
     s = sub.add_parser("reject"); s.add_argument("id"); s.add_argument("--why")
     s = sub.add_parser("eval"); s.add_argument("--models")
+    s = sub.add_parser("ideas", help="improvement ideas for Factory Factory itself")
+    s.add_argument("id", nargs="?"); s.add_argument("--done", action="store_true"); s.add_argument("--drop", action="store_true")
+    s.add_argument("--all", action="store_true")
     s = sub.add_parser("add", help="put links straight into review")
     s.add_argument("urls", nargs="+"); s.add_argument("--note"); s.add_argument("--by", default="maintainer")
     a = ap.parse_args()
     return {"scan": cmd_scan, "review": cmd_review, "show": cmd_show, "accept": cmd_accept,
-            "reject": cmd_reject, "eval": cmd_eval, "add": cmd_add}[a.cmd](a)
+            "reject": cmd_reject, "eval": cmd_eval, "add": cmd_add, "ideas": cmd_ideas}[a.cmd](a)
 
 
 if __name__ == "__main__":
