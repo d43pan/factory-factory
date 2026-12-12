@@ -16,11 +16,13 @@ scout/factory_scout.py eval --models a,b
 
 | Source | How | Cost |
 |--------|-----|------|
-| GitHub | repository search through the `gh` CLI, plus each README | free |
-| LinkedIn, X search | Brave Search restricted to `linkedin.com/posts`, `linkedin.com/pulse` and `x.com`; uses result snippets only and never fetches LinkedIn pages | Brave plan quota |
+| GitHub | repository search through the `gh` CLI, plus each README. Two kinds: keyword queries (recently pushed), and topic queries such as `topic:claude-skills` (recently created, sorted by stars), because factory-shaped agent skills rarely use the word "factory" | free |
+| LinkedIn, X search | Brave's LLM Context endpoint (`/res/v1/llm/context`), restricted to `linkedin.com/posts`, `linkedin.com/pulse` and `x.com`. It returns text chunks from Brave's own index; the scout never fetches LinkedIn pages. Falls back to `/res/v1/web/search` if the plan lacks LLM Context | Brave Search plan, per request |
 | X accounts | recent posts from `watchlist.csv` through the public FxTwitter API | free |
 
-When the Brave quota is used up, the scan skips web search and says so in the digest.
+When the Brave quota or credit is used up, the scan skips web search and says so in the digest.
+
+Before judging, an item must match `prefilter_regex` in `config.json` ("factory", or words that describe a line: pipeline, checkpoints, quality gate, stations). Items left unjudged because of the per-run cap or a judge error are judged on a later run.
 
 ## The scout is a factory too
 

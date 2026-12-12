@@ -97,6 +97,25 @@ def src_github(days: int, notes: list) -> list[dict]:
                         "credit": it["owner"]["login"], "date": it.get("pushed_at", "")[:10],
                         "text": (it.get("description") or ""), "stars": it.get("stargazers_count", 0), "_repo": full})
         time.sleep(2.2)  # search API: 30 requests a minute
+    # Factory-shaped agent skills rarely say "factory" (e.g. a skill that runs a whole consulting
+    # engagement). Find them by topic, newest by creation date, best by stars; the judge decides.
+    created = (dt.date.today() - dt.timedelta(days=CONFIG.get("github_topic_created_days", 60))).isoformat()
+    for q in CONFIG.get("github_topic_queries", []):
+        query = f"{q} created:>={created} stars:>={CONFIG.get('github_topic_min_stars', 20)} fork:false"
+        res = subprocess.run(["gh", "api", "-X", "GET", "search/repositories", "-f", f"q={query}",
+                              "-f", "sort=stars", "-f", "per_page=30"], capture_output=True, text=True, timeout=60)
+        if res.returncode != 0:
+            notes.append(f"github: topic query failed ({q}): {res.stderr.strip()[:120]}")
+            continue
+        for it in json.loads(res.stdout).get("items", []):
+            full = it["full_name"]
+            if full in seen or full.lower() == "d43pan/factory-factory":
+                continue
+            seen.add(full)
+            out.append({"source": "github", "url": it["html_url"], "title": full,
+                        "credit": it["owner"]["login"], "date": it.get("created_at", "")[:10],
+                        "text": (it.get("description") or ""), "stars": it.get("stargazers_count", 0), "_repo": full})
+        time.sleep(2.2)
     return out
 
 
@@ -122,37 +141,63 @@ def brave_key() -> str | None:
         return None
 
 
+BRAVE_LLM = "https://api.search.brave.com/res/v1/llm/context"   # Brave's LLM Context endpoint
+BRAVE_WEB = "https://api.search.brave.com/res/v1/web/search"   # fallback if the plan lacks llm_context
+
+
+def _web_source(u: str) -> str:
+    return "linkedin" if "linkedin.com" in u else "x" if re.search(r"//(www\.)?(x|twitter)\.com/", u) else "web"
+
+
 def src_web(days: int, notes: list) -> list[dict]:
+    """LinkedIn and X posts found by Brave. Uses the LLM Context endpoint, which returns
+    text chunks from Brave's own index; we never fetch LinkedIn pages ourselves."""
     key = brave_key()
     if not key:
         notes.append("web: no Brave key available; LinkedIn and X search skipped")
         return []
     fresh = "pw" if days <= 7 else "pm" if days <= 31 else "py"
-    out = []
+    hdr = {"X-Subscription-Token": key}
+    use_llm, out = True, []
     for q in CONFIG["web_queries"]:
         for site in CONFIG["web_sites"]:
-            url = "https://api.search.brave.com/res/v1/web/search?" + urllib.parse.urlencode(
-                {"q": f"{q} site:{site}", "count": 10, "freshness": fresh})
+            query = f"{q} site:{site}"
             try:
-                d = get_json(url, {"X-Subscription-Token": key})
+                if use_llm:
+                    d = get_json(BRAVE_LLM + "?" + urllib.parse.urlencode({
+                        "q": query, "count": 10, "freshness": fresh, "maximum_number_of_urls": 10,
+                        "maximum_number_of_tokens": 6000, "maximum_number_of_tokens_per_url": 1024}),
+                        hdr, timeout=30)
+                    srcs = d.get("sources") or {}
+                    for r in (d.get("grounding") or {}).get("generic", []):
+                        u = r.get("url", "")
+                        age = (srcs.get(u) or {}).get("age") or []
+                        out.append({"source": _web_source(u), "url": u, "title": r.get("title", ""),
+                                    "credit": credit_from_url(u), "date": age[1] if len(age) > 1 else "",
+                                    "text": "\n".join(str(x) for x in r.get("snippets", []))})
+                else:
+                    d = get_json(BRAVE_WEB + "?" + urllib.parse.urlencode(
+                        {"q": query, "count": 10, "freshness": fresh}), hdr)
+                    for r in (d.get("web") or {}).get("results", []):
+                        u = r.get("url", "")
+                        text = " ".join([re.sub("<[^>]+>", "", r.get("description", ""))] +
+                                        [re.sub("<[^>]+>", "", x) for x in r.get("extra_snippets", [])])
+                        out.append({"source": _web_source(u), "url": u, "title": r.get("title", ""),
+                                    "credit": credit_from_url(u), "date": r.get("page_age", "")[:10], "text": text})
             except urllib.error.HTTPError as e:
-                if e.code == 429:
-                    notes.append("web: Brave quota used up for this period; LinkedIn and X search skipped")
+                body = e.read().decode("utf-8", "replace") if e.fp else ""
+                if e.code == 429 or "QUOTA_LIMITED" in body or "CREDIT_EXHAUSTED" in body:
+                    notes.append("web: Brave quota or credit used up; LinkedIn and X search skipped")
                     return out
+                if use_llm and "OPTION_NOT_IN_PLAN" in body:
+                    notes.append("web: Brave plan lacks LLM Context; fell back to web search")
+                    use_llm = False
+                    continue
                 notes.append(f"web: HTTP {e.code} for {q} on {site}")
-                continue
             except (urllib.error.URLError, TimeoutError, ValueError) as e:
                 notes.append(f"web: {e}")
-                continue
             finally:
-                time.sleep(1.1)  # free plan: one request a second
-            for r in (d.get("web") or {}).get("results", []):
-                u = r.get("url", "")
-                src = "linkedin" if "linkedin.com" in u else "x" if re.search(r"//(www\.)?(x|twitter)\.com/", u) else "web"
-                text = " ".join([re.sub("<[^>]+>", "", r.get("description", ""))] +
-                                [re.sub("<[^>]+>", "", s) for s in r.get("extra_snippets", [])])
-                out.append({"source": src, "url": u, "title": r.get("title", ""), "credit": credit_from_url(u),
-                            "date": r.get("page_age", "")[:10], "text": text})
+                time.sleep(0.3)
     return out
 
 
@@ -279,6 +324,8 @@ def cmd_scan(a) -> int:
         it["id"], it["found"], it["status"] = i, now(), "new"
         fresh.append(it)
     print(f"gathered {len(gathered)}, new {len(fresh)}")
+    # items a past run gathered but never judged (over the cap, or the judge failed) go to the back
+    fresh += [r for r in rows.values() if r.get("status") == "new" and "verdict" not in r]
 
     judged = spent = 0
     for it in fresh[: a.limit or None]:
@@ -288,9 +335,9 @@ def cmd_scan(a) -> int:
             it["text"] = x_status_text(it["url"]) or it.get("text", "")
         it.pop("_repo", None)
         it["text"] = it.get("text", "")[:20000]
-        if not re.search(r"factor(y|ies)", it["title"] + " " + it["text"], re.I):
+        if not re.search(CONFIG.get("prefilter_regex", r"factor(y|ies)"), it["title"] + " " + it["text"], re.I):
             it["status"] = "skipped"
-            it["why"] = "doesn't mention a factory"
+            it["why"] = "doesn't describe a line"
         elif a.no_llm or judged >= CONFIG["max_judge_per_run"]:
             it["status"] = "new"
         else:

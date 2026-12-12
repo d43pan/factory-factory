@@ -9,22 +9,33 @@
     "factory \"coding agents\" pipeline"
   ],
   "github_min_stars": 2,
+  "github_topic_queries": [
+    "topic:claude-skills",
+    "topic:agent-skills",
+    "topic:claude-code-plugin",
+    "topic:codex-skills"
+  ],
+  "github_topic_min_stars": 20,
+  "github_topic_created_days": 60,
   "web_queries": [
     "\"software factory\" AI agents",
     "\"agentic factory\"",
     "\"AI factory\" agents workflow",
     "\"content factory\" AI agents",
     "\"dark factory\" software agents",
-    "\"relevance factory\""
+    "\"relevance factory\"",
+    "\"Claude skill\" end-to-end workflow checkpoints",
+    "\"agent skill\" pipeline deck OR report OR brief"
   ],
   "web_sites": [
     "linkedin.com/posts",
     "linkedin.com/pulse",
     "x.com"
   ],
-  "x_keyword_regex": "factor(y|ies)",
+  "x_keyword_regex": "factor(y|ies)|\\bskills?\\b|pipeline|end-to-end",
+  "prefilter_regex": "factor(y|ies)|pipeline|checkpoints?|quality gate|end-to-end|stations?|assembly line",
   "judge_chars": 6000,
-  "max_judge_per_run": 60,
+  "max_judge_per_run": 120,
   "min_confidence": 0.6,
   "min_detail": 3
 }
