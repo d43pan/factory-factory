@@ -74,56 +74,91 @@
   // ---------- diagram ----------
   const state = { out: new Set(), sel: "01", hammer: false };
   const svg = $("#diagram");
-  const MOD = { w: 134, h: 80, x0: 205, dx: 145, y: [118, 240, 362] };
-  const ROWS = ["DEFINE", "MAKE", "RUN & LEARN"];
+  // Two layouts of the same machine: wide for desktop, tall for phones (the wide one
+  // shrinks its 13px labels to ~4px on a phone). Everything below reads its geometry from L.
+  const WIDE = {
+    view: "0 0 1000 580", mod: { w: 134, h: 80 }, cols: 4,
+    rowY: [118, 240, 362], x0: 205, dx: 145, dy: 0,
+    hopper: { cx: 90, top: 66 }, valve: { cx: 90, cy: 215 },
+    inBelt: "M90,150 V196 M90,234 V280 H190",
+    machine: { x: 190, y: 40, w: 600, h: 440 }, title: { x: 300, y: 50, w: 380 },
+    chute: "M790,400 H810", bay: { dx: 0, dy: 0 }, out: { x: 897, y: 186, anchor: "middle" },
+    feedback: "M897,432 V540 H40 V110 H62", fbLabel: [{ x: 470, y: 560 }], fbX: { x: 600, y: 545 },
+  };
+  const TALL = {
+    view: "0 0 360 1112", mod: { w: 146, h: 66 }, cols: 2,
+    rowY: [252, 442, 632], x0: 30, dx: 158, dy: 76,
+    hopper: { cx: 180, top: 44 }, valve: { cx: 180, cy: 152 },
+    inBelt: "M180,128 V133 M180,171 V182",
+    machine: { x: 16, y: 182, w: 328, h: 620 }, title: { x: 36, y: 192, w: 288 },
+    chute: "M180,802 V820", bay: { dx: -717, dy: 624 }, out: { x: 870, y: 191, anchor: "end" },
+    feedback: "M180,1056 V1068 H6 V92 H134", fbLabel: [{ x: 180, y: 1088 }, { x: 180, y: 1104 }], fbX: { x: 170, y: 1073 },
+  };
+  const mq = window.matchMedia("(max-width: 640px)");
+  let L = mq.matches ? TALL : WIDE;
+  mq.addEventListener("change", () => { L = mq.matches ? TALL : WIDE; refresh(); });
+  const ROWS = ["Define", "Make", "Run and learn"];
 
   function drawDiagram() {
     svg.textContent = "";
+    svg.setAttribute("viewBox", L.view);
+    const tall = L === TALL;
     const fb = !state.out.has("11");
 
     // feedback pipe (behind everything)
-    el("path", { d: "M897,432 V540 H40 V110 H62", class: "belt" + (fb ? "" : " stopped"), "stroke-width": 2.5 }, svg);
-    el("text", { x: 470, y: 560, "text-anchor": "middle", fill: fb ? "#a9c1db" : "#ff6b5b", "font-size": 12,
-      text: fb ? "11 · FEEDBACK: shipped results flow back to the blueprint" : "11 · FEEDBACK LOOP BROKEN: nothing learned" }, svg);
-    if (!fb) el("text", { x: 600, y: 545, fill: "#ff6b5b", "font-size": 20, text: "✕" }, svg);
+    el("path", { d: L.feedback, class: "belt" + (fb ? "" : " stopped"), "stroke-width": 2.5 }, svg);
+    const fbText = fb ? ["11 · Feedback: shipped results flow back to the blueprint"] : ["11 · Feedback loop broken: nothing learned"];
+    const lines = tall && fb ? ["11 · Feedback: shipped results", "flow back to the blueprint"] : fbText;
+    lines.forEach((t, i) => el("text", { x: L.fbLabel[0].x, y: (L.fbLabel[i] || L.fbLabel[0]).y, "text-anchor": "middle", class: fb ? "lbl" : "lbl bad", "font-size": 12, text: t }, svg));
+    if (!fb) el("text", { x: L.fbX.x, y: L.fbX.y, class: "bad", "font-size": 20, text: "✕" }, svg);
 
     // hopper
-    el("text", { x: 90, y: 40, "text-anchor": "middle", fill: "#a9c1db", "font-size": 11, text: "IN: a domain," }, svg);
-    el("text", { x: 90, y: 54, "text-anchor": "middle", fill: "#a9c1db", "font-size": 11, text: "raw materials" }, svg);
-    el("polygon", { points: "20,66 160,66 115,150 65,150", fill: "rgba(11,42,74,.85)", stroke: "#e8f1fb", "stroke-width": 1.5 }, svg);
-    for (let i = 0; i < 5; i++) el("rect", { x: 48 + i * 17, y: 76 + (i % 2) * 10, width: 11, height: 11, fill: "none", stroke: "#f5c518", "stroke-width": 1.2, transform: `rotate(${i * 17} ${53 + i * 17} ${81 + (i % 2) * 10})` }, svg);
-    el("path", { d: "M90,150 V196 M90,234 V280 H190", class: "belt" + (state.hammer ? " stopped" : "") }, svg);
+    const hx = L.hopper.cx, ht = L.hopper.top;
+    el("text", { x: hx, y: ht - 26, "text-anchor": "middle", class: "lbl", "font-size": 11, text: "In: a domain," }, svg);
+    el("text", { x: hx, y: ht - 12, "text-anchor": "middle", class: "lbl", "font-size": 11, text: "raw materials" }, svg);
+    el("polygon", { points: `${hx - 70},${ht} ${hx + 70},${ht} ${hx + 25},${ht + 84} ${hx - 25},${ht + 84}`, class: "hopper" }, svg);
+    for (let i = 0; i < 5; i++) {
+      const bx = hx - 42 + i * 17, by = ht + 10 + (i % 2) * 10;
+      el("rect", { x: bx, y: by, width: 11, height: 11, class: "ore", transform: `rotate(${i * 17} ${bx + 5} ${by + 5})` }, svg);
+    }
+    el("path", { d: L.inBelt, class: "belt" + (state.hammer ? " stopped" : "") }, svg);
 
     // 00 hammer test valve
-    const v = el("g", { class: "mod" + (state.sel === "00" ? " sel" : ""), tabindex: 0, role: "button", "data-n": "00",
+    const { cx, cy } = L.valve;
+    const v = el("g", { class: "mod valve" + (state.sel === "00" ? " sel" : "") + (state.hammer ? " on" : ""), tabindex: 0, role: "button", "data-n": "00",
       "aria-label": "Part 00, Hammer Test" }, svg);
-    el("circle", { cx: 90, cy: 215, r: 19, fill: state.hammer ? "#f5c518" : "rgba(11,42,74,.95)", stroke: state.sel === "00" ? "#f5c518" : "#e8f1fb", "stroke-width": state.sel === "00" ? 3 : 1.5 }, v);
-    el("text", { x: 90, y: 220, "text-anchor": "middle", class: "n", style: `fill:${state.hammer ? "#0b2a4a" : "#f5c518"}`, text: "00" }, v);
-    el("text", { x: 120, y: 206, fill: "#e8f1fb", "font-size": 11, "font-weight": 700, text: "HAMMER" }, v);
-    el("text", { x: 120, y: 220, fill: "#e8f1fb", "font-size": 11, "font-weight": 700, text: "TEST" }, v);
-    el("text", { x: 120, y: 234, fill: state.hammer ? "#f5c518" : "#a9c1db", "font-size": 10, text: state.hammer ? "→ no" : "→ yes" }, v);
+    el("circle", { cx, cy, r: 19, class: "body" }, v);
+    el("text", { x: cx, y: cy + 5, "text-anchor": "middle", class: "n", text: "00" }, v);
+    el("text", { x: cx + 30, y: cy - 9, class: "t", "font-size": 11, text: "Hammer" }, v);
+    el("text", { x: cx + 30, y: cy + 5, class: "t", "font-size": 11, text: "test" }, v);
+    el("text", { x: cx + 30, y: cy + 19, class: "s", "font-size": 10, text: state.hammer ? "→ no" : "→ yes" }, v);
 
     // machine body
-    el("rect", { x: 190, y: 40, width: 600, height: 440, fill: "rgba(11,42,74,.35)", stroke: "#e8f1fb", "stroke-width": 2 }, svg);
-    el("rect", { x: 300, y: 50, width: 380, height: 28, fill: "#f5c518" }, svg);
-    el("text", { x: 490, y: 69, "text-anchor": "middle", fill: "#0b2a4a", "font-size": 13, "font-weight": 800, "letter-spacing": "1.5",
-      text: "ABSTRACT FACTORY FACTORY · FF-12" }, svg);
+    const M = L.machine, T = L.title;
+    el("rect", { x: M.x, y: M.y, width: M.w, height: M.h, class: "machine" }, svg);
+    el("rect", { x: T.x, y: T.y, width: T.w, height: 28, class: "plate-bg" }, svg);
+    el("text", { x: T.x + T.w / 2, y: T.y + 19, "text-anchor": "middle", class: "plate-t", "font-size": tall ? 12 : 13,
+      text: "Abstract factory factory · FF-12" }, svg);
 
+    const rowW = (L.cols - 1) * L.dx + L.mod.w;
     ROWS.forEach((label, r) => {
-      const y = MOD.y[r];
-      el("text", { x: MOD.x0, y: y - 10, fill: "#a9c1db", "font-size": 10.5, "letter-spacing": "2", text: label }, svg);
+      const y = L.rowY[r];
+      el("text", { x: L.x0, y: y - 10, class: "lbl row", "font-size": 11, text: label }, svg);
       const rowParts = PARTS.filter((p) => p.row === r);
       const broken = rowParts.some((p) => state.out.has(p.n)) || state.hammer;
-      el("line", { x1: MOD.x0, y1: y + MOD.h + 12, x2: MOD.x0 + 3 * MOD.dx + MOD.w, y2: y + MOD.h + 12, class: "belt" + (broken ? " stopped" : "") }, svg);
-      if (r < 2) el("path", { d: `M${MOD.x0 + 3 * MOD.dx + MOD.w},${y + MOD.h + 12} h8 v${MOD.y[r + 1] - y - MOD.h - 2} H${MOD.x0 - 6}`, class: "belt" + (broken ? " stopped" : ""), opacity: .6 }, svg);
-      rowParts.forEach((p, i) => drawModule(p, MOD.x0 + i * MOD.dx, y));
+      const lines = Math.ceil(rowParts.length / L.cols);
+      const by = y + (lines - 1) * L.dy + L.mod.h + 12;
+      el("line", { x1: L.x0, y1: by, x2: L.x0 + rowW, y2: by, class: "belt" + (broken ? " stopped" : "") }, svg);
+      if (r < 2) el("path", { d: `M${L.x0 + rowW},${by} h8 v${L.rowY[r + 1] - by + 10} H${L.x0 - 6}`, class: "belt" + (broken ? " stopped" : ""), opacity: .6 }, svg);
+      rowParts.forEach((p, i) => drawModule(p, L.x0 + (i % L.cols) * L.dx, y + Math.floor(i / L.cols) * L.dy));
     });
 
-    // output chute + bay
-    el("path", { d: "M790,400 H810", class: "belt" + (defects().length || state.hammer ? " stopped" : "") }, svg);
-    el("text", { x: 897, y: 186, "text-anchor": "middle", fill: "#a9c1db", "font-size": 11, text: "OUT:" }, svg);
-    el("rect", { x: 810, y: 196, width: 175, height: 236, fill: "rgba(11,42,74,.85)", stroke: "#e8f1fb", "stroke-width": 1.5 }, svg);
-    drawOutput();
+    // output chute + bay (drawn in wide coordinates, moved into place for the tall layout)
+    el("path", { d: L.chute, class: "belt" + (defects().length || state.hammer ? " stopped" : "") }, svg);
+    const bay = el("g", { transform: `translate(${L.bay.dx} ${L.bay.dy})` }, svg);
+    el("text", { x: L.out.x, y: L.out.y, "text-anchor": L.out.anchor, class: "lbl", "font-size": 11, text: "Out:" }, bay);
+    el("rect", { x: 810, y: 196, width: 175, height: 236, class: "bay" }, bay);
+    drawOutput(bay);
 
     svg.querySelectorAll(".mod").forEach((g) => {
       g.addEventListener("click", () => select(g.dataset.n));
@@ -134,50 +169,49 @@
 
   function drawModule(p, x, y) {
     const out = state.out.has(p.n);
+    const { w, h } = L.mod;
     const g = el("g", { class: "mod" + (out ? " out" : "") + (state.sel === p.n ? " sel" : ""), tabindex: 0, role: "button", "data-n": p.n,
       "aria-label": `Part ${p.n}, ${p.name}${out ? ", removed" : ", installed"}` }, svg);
-    el("rect", { class: "body", x, y, width: MOD.w, height: MOD.h, rx: 2 }, g);
-    el("text", { class: "n", x: x + 10, y: y + 20, text: p.n }, g);
-    el("text", { class: "t", x: x + 10, y: y + 42, text: p.name }, g);
-    el("text", { class: "s", x: x + 10, y: y + 60, text: out ? "EMPTY SOCKET" : p.sub }, g);
+    el("rect", { class: "body", x, y, width: w, height: h, rx: 2 }, g);
+    el("text", { class: "n", x: x + 10, y: y + 18, text: p.n }, g);
+    el("text", { class: "t", x: x + 10, y: y + Math.round(h * 0.575), text: p.name }, g);
+    el("text", { class: "s", x: x + 10, y: y + Math.round(h * 0.8), text: out ? "empty socket" : p.sub }, g);
     // bolts
-    if (!out) [[6, 6], [MOD.w - 6, 6], [6, MOD.h - 6], [MOD.w - 6, MOD.h - 6]].forEach(([bx, by]) =>
-      el("circle", { cx: x + bx, cy: y + by, r: 1.8, fill: "#a9c1db" }, g));
-    else el("text", { x: x + MOD.w - 22, y: y + 22, fill: "#ff6b5b", "font-size": 16, text: "✕" }, g);
+    if (!out) [[6, 6], [w - 6, 6], [6, h - 6], [w - 6, h - 6]].forEach(([bx, by]) =>
+      el("circle", { cx: x + bx, cy: y + by, r: 1.8, class: "bolt" }, g));
+    else el("text", { x: x + w - 22, y: y + 22, class: "bad", "font-size": 16, text: "✕" }, g);
   }
 
-  function drawOutput() {
-    const g = el("g", {}, svg);
+  function drawOutput(parent) {
+    const g = el("g", {}, parent);
     if (state.hammer) {
-      el("rect", { x: 890, y: 260, width: 14, height: 120, rx: 3, fill: "none", stroke: "#f5c518", "stroke-width": 2 }, g);
-      el("path", { d: "M858,236 h78 v26 h-78 z M936,240 q20,4 26,18", fill: "none", stroke: "#f5c518", "stroke-width": 2 }, g);
-      el("text", { x: 897, y: 405, "text-anchor": "middle", fill: "#f5c518", "font-size": 12, "font-weight": 700, text: "JUST BUY A HAMMER" }, g);
+      el("rect", { x: 890, y: 260, width: 14, height: 120, rx: 3, class: "hammer" }, g);
+      el("path", { d: "M858,236 h78 v26 h-78 z M936,240 q20,4 26,18", class: "hammer" }, g);
+      el("text", { x: 897, y: 405, "text-anchor": "middle", class: "hammer-t", "font-size": 12, text: "Just buy a hammer" }, g);
       return;
     }
     const d = defects();
     const ok = d.length === 0;
-    const b = el("g", { transform: ok ? "" : `rotate(${Math.min(4 + d.length * 1.5, 14)} 897 360)` }, g);
-    const ink = ok ? "#e8f1fb" : "#ff6b5b";
+    const b = el("g", { class: ok ? "plant" : "plant bad", transform: ok ? "" : `rotate(${Math.min(4 + d.length * 1.5, 14)} 897 360)` }, g);
     // sawtooth factory
-    el("path", { d: "M830,390 V318 l22,-22 v22 l22,-22 v22 l22,-22 v22 l22,-22 v22 h27 V390 Z", fill: "rgba(18,58,99,.9)", stroke: ink, "stroke-width": 1.8 }, b);
-    el("rect", { x: 940, y: 262, width: 14, height: 56, fill: "rgba(18,58,99,.9)", stroke: ink, "stroke-width": 1.8 }, b);
-    [0, 1, 2].forEach((i) => el("rect", { x: 842 + i * 32, y: 340, width: 18, height: 14, fill: ok ? "#f5c518" : "none", stroke: ink, "stroke-width": 1.2 }, b));
-    el("rect", { x: 935, y: 356, width: 18, height: 34, fill: "none", stroke: ink, "stroke-width": 1.2 }, b);
+    el("path", { d: "M830,390 V318 l22,-22 v22 l22,-22 v22 l22,-22 v22 l22,-22 v22 h27 V390 Z", class: "wall" }, b);
+    el("rect", { x: 940, y: 262, width: 14, height: 56, class: "wall" }, b);
+    [0, 1, 2].forEach((i) => el("rect", { x: 842 + i * 32, y: 340, width: 18, height: 14, class: "window" }, b));
+    el("rect", { x: 935, y: 356, width: 18, height: 34, class: "door" }, b);
     // smoke
     [0, 1, 2].forEach((i) => {
-      const c = el("circle", { cx: 947, cy: 252, r: 7, fill: ok ? "rgba(232,241,251,.55)" : "rgba(255,107,91,.55)", class: "smoke" }, g);
+      const c = el("circle", { cx: 947, cy: 252, r: 7, class: ok ? "smoke" : "smoke bad" }, g);
       c.style.animationDelay = `${i}s`;
       c.style.transformOrigin = "947px 252px";
     });
     // conveyor + crates
-    el("line", { x1: 825, y1: 412, x2: 975, y2: 412, stroke: "#a9c1db", "stroke-width": 1.5 }, g);
+    el("line", { x1: 825, y1: 412, x2: 975, y2: 412, class: "floor" }, g);
     if (ok) [0, 1, 2].forEach((i) => {
-      const cr = el("rect", { x: 830, y: 398, width: 12, height: 12, fill: "none", stroke: "#7fe0a8", "stroke-width": 1.5, class: "crate" }, g);
+      const cr = el("rect", { x: 830, y: 398, width: 12, height: 12, class: "crate" }, g);
       cr.style.animationDelay = `${-i * 0.8}s`;
     });
-    el("text", { x: 897, y: 222, "text-anchor": "middle", fill: ok ? "#7fe0a8" : "#ff6b5b", "font-size": 13, "font-weight": 800, "letter-spacing": "1",
-      text: ok ? "YOUR FACTORY" : "DEFECTIVE" }, g);
-    el("text", { x: 897, y: 238, "text-anchor": "middle", fill: "#a9c1db", "font-size": 10.5,
+    el("text", { x: 897, y: 222, "text-anchor": "middle", class: ok ? "status ok" : "status bad", "font-size": 13, text: ok ? "Your factory" : "Defective" }, g);
+    el("text", { x: 897, y: 238, "text-anchor": "middle", class: "lbl", "font-size": 10.5,
       text: ok ? "12 / 12 parts" : `${12 - d.length} / 12 parts` }, g);
   }
 
@@ -487,4 +521,18 @@
     route();
   }
   boot();
+})();
+
+// ---------- page design switch (original look vs. the design pass) ----------
+(function () {
+  const link = document.getElementById("look-css");
+  const btns = document.querySelectorAll(".look-switch [data-look]");
+  function show(look) {
+    document.documentElement.dataset.look = look;
+    if (link) link.href = look === "before" ? "styles-before.css" : "styles.css";
+    btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === look)));
+    try { localStorage.setItem("ff-look", look); } catch { /* private mode */ }
+  }
+  btns.forEach((b) => b.addEventListener("click", () => show(b.dataset.look)));
+  btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === (document.documentElement.dataset.look || "after"))));
 })();

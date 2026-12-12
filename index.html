@@ -15,7 +15,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://factoryfactory.dev/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23123a63'/><path d='M5 26V14l6 4v-4l6 4v-4l6 4V8h4v18z' fill='%23f5c518'/></svg>">
-<link rel="stylesheet" href="styles.css">
+<script>
+  // Which look to show: "after" (the design pass, default) or "before" (the original). Set before CSS loads, so no flash.
+  (function () { var b = false; try { b = localStorage.getItem("ff-look") === "before"; } catch (e) {}
+    document.write('<link id="look-css" rel="stylesheet" href="' + (b ? "styles-before.css" : "styles.css") + '">');
+    document.documentElement.dataset.look = b ? "before" : "after"; })();
+</script>
+<noscript><link rel="stylesheet" href="styles.css"></noscript>
 <!-- Set to "owner/repo" once the GitHub repo exists; contribution links stay hidden until then. -->
 <meta name="ff-repo" content="d43pan/factory-factory">
 </head>
@@ -24,6 +30,12 @@
   <div class="wrap">
     <p class="plate">Drawing no. FF-12 · Sheet 1 of 1 · Rev. C</p>
     <h1>Factory<br>Factory</h1>
+    <table class="titleblock" aria-label="Drawing title block">
+      <tr><th>Title</th><td colspan="3">Abstract factory factory</td></tr>
+      <tr><th>Drawing</th><td class="mono">FF-12</td><th>Rev</th><td class="mono">D</td></tr>
+      <tr><th>Scale</th><td>None</td><th>Sheet</th><td>1 of 1</td></tr>
+      <tr><th>Medium</th><td colspan="3">Markdown, any agent</td></tr>
+    </table>
     <p class="lede">Blueprints, in markdown, for building the thing that builds the thing.</p>
     <nav>
       <a href="#story">The story</a>
@@ -62,6 +74,12 @@
     <button type="button" id="sabotage">Pull a random part</button>
     <button type="button" id="reset">Install all parts</button>
     <button type="button" id="hammer-toggle" aria-pressed="false">Hammer Test: needs a factory</button>
+  </div>
+  <div class="look-switch" role="group" aria-labelledby="look-label">
+    <span id="look-label">Page design</span>
+    <button type="button" data-look="before">Original</button>
+    <button type="button" data-look="after">After the design hammer</button>
+    <p>One redesign of one page passes no Hammer Test, so this was a hammer, not a factory: Anthropic's <a href="https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design">frontend-design skill</a>, used once. Switch to compare; <a href="https://github.com/d43pan/factory-factory/blob/main/DESIGN.md">the design notes</a> say what changed and why.</p>
   </div>
 </section>
 
