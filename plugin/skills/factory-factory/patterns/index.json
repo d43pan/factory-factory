@@ -91,6 +91,50 @@
     "based_on": "factory-factory"
   },
   {
+    "slug": "consulting-deck-factory",
+    "title": "Consulting Deck Factory",
+    "kind": "OneWord",
+    "blurb": "Turns a decision brief and whatever research exists into a checked storyline spec, then renders an editable PowerPoint deck plus a source workbook with one sheet per slide.",
+    "author": "Factory Factory scout",
+    "status": "draft",
+    "based_on": "content-factory",
+    "source": "https://github.com/brianlee0113/hire-your-mck",
+    "credit": "brianlee0113"
+  },
+  {
+    "slug": "visualizer-factory",
+    "title": "Explainer Factory",
+    "kind": "OneWord",
+    "blurb": "Turns a one-line question into a tested, voice-guided, single-file HTML explainer — 3D cutaway or tactile 2D — gated by headless Chrome and two fresh-context reviewers.",
+    "author": "Factory Factory scout",
+    "status": "draft",
+    "based_on": "content-factory",
+    "source": "https://github.com/Aaryan1524/Visualize",
+    "credit": "Aaryan1524"
+  },
+  {
+    "slug": "creature-motion-factory",
+    "title": "Creature Motion Factory",
+    "kind": "OneWord",
+    "blurb": "Turns one AI two-camera video into a game-ready animation for any rigged creature: a joint reader trained on that creature, a two-view fit, and a scored GLB pack.",
+    "author": "Factory Factory scout",
+    "status": "draft",
+    "based_on": "factory-factory",
+    "source": "https://github.com/patch-gg/anymove",
+    "credit": "patch-gg"
+  },
+  {
+    "slug": "knowledge-factory",
+    "title": "Knowledge Factory",
+    "kind": "OneWord",
+    "blurb": "Turns scattered docs, chat threads and agent traces into maintained skills, domain facts and data-access guides that agents load as context — with working agents flagging the gaps.",
+    "author": "Factory Factory scout",
+    "status": "draft",
+    "based_on": "research-factory",
+    "source": "https://x.com/hwchase17/status/2124181216719151585",
+    "credit": "hwchase17"
+  },
+  {
     "slug": "hammer-factory",
     "title": "Hammer Factory",
     "kind": "Warning",

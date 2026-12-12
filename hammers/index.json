@@ -117,6 +117,45 @@
     "via": "scout"
   },
   {
+    "slug": "claude-animation-skills",
+    "name": "claude-animation-skills",
+    "url": "https://github.com/artemnovitckii/claude-animation-skills",
+    "credit": "artemnovitckii",
+    "what": "Eleven installable Claude Code skills that turn a one-line prompt into a rendered, safe-area-checked vertical animation MP4.",
+    "instead_of": [
+      "visualizer-factory"
+    ],
+    "outgrow": "when you need a repeatable line producing many explainers per week with a real gate, ledger and feedback loop, build the factory.",
+    "added": "2026-12-12",
+    "via": "scout"
+  },
+  {
+    "slug": "scrolltide-ai-studio",
+    "name": "Scrolltide AI Studio",
+    "url": "https://github.com/scrolltide/ai-studio-skill",
+    "credit": "scrolltide",
+    "what": "Builds scroll-animated landing pages from nine real shipped builds, then gates them with Playwright screenshots at five scroll checkpoints on desktop and phone.",
+    "instead_of": [
+      "visualizer-factory"
+    ],
+    "outgrow": "when you need many pages a week with a shared house style, human sign-off per page and a ledger of what shipped, you want the factory instead of the skill.",
+    "added": "2026-12-12",
+    "via": "scout"
+  },
+  {
+    "slug": "sprite-stacking",
+    "name": "sprite-stacking",
+    "url": "https://github.com/danielwh2/sprite-stacking",
+    "credit": "danielwh2",
+    "what": "An agent skill and Python CLI that carves four pixel-art views into a voxel volume and renders a spinnable fake-3D sprite stack with an HTML viewer.",
+    "instead_of": [
+      "creature-motion-factory"
+    ],
+    "outgrow": "when you need a repeatable asset line with many creatures, scored outputs and a review gate rather than one sprite at a time.",
+    "added": "2026-12-12",
+    "via": "scout"
+  },
+  {
     "slug": "floorplan",
     "name": "Floorplan",
     "url": "https://github.com/haydenschmitty/floorplan",
@@ -126,6 +165,19 @@
       "gap-analysis-factory"
     ],
     "outgrow": "when you need the map to feed a repeatable line that keeps re-checking gaps against a goal and ships a sourced report each time.",
+    "added": "2026-12-12",
+    "via": "scout"
+  },
+  {
+    "slug": "paper-figure-to-figma",
+    "name": "Paper Figure to Figma",
+    "url": "https://github.com/sidiangongyuan/paper-figure-to-figma",
+    "credit": "sidiangongyuan",
+    "what": "Rebuilds a research figure screenshot as editable Figma vectors or a native PowerPoint file, with a built-in review-and-correct loop.",
+    "instead_of": [
+      "consulting-deck-factory"
+    ],
+    "outgrow": "when you need many figures per paper, pulled from a sourced pipeline with fact-checking, house style and a signed-off deck, not one figure at a time.",
     "added": "2026-12-12",
     "via": "scout"
   },
