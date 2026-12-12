@@ -113,6 +113,11 @@
 <section id="test" class="wrap">
   <h2><span class="tag">§4</span> Test it against yours</h2>
   <p class="intro">Not convinced? Good. Here's the claim: if you're building a factory, you'll usually need the same 12 parts. Here's how to break it. Pick a line you already run (a CI pipeline, a content calendar, an eval harness, a real factory) and mark each part. Each missing part should show up as the failure listed next to it. If yours runs fine without one, the claim is wrong for that part, and the blueprint changes.</p>
+  <aside class="test-example">
+    <b>The strongest counterexample so far: <a href="https://github.com/microsoft/FreeHand" rel="noopener">Freehand</a>, from Microsoft.</b>
+    <p>It applies <a href="https://arxiv.org/abs/2612.02442" rel="noopener">the bitter lesson</a> to agent harnesses: preset workflows help weaker models and hold frontier ones back. So it drops them. One bash tool, a prompt of about 200 words, a context the model manages itself, and a meter for context, cost and time. Against Codex, Claude Code, Gemini CLI and others, it reports the best scores at the lowest cost. Read as a line, that's 05 Stations, 06 Tooling and 07 Foreman shrunk to almost nothing, while the meter (10 Ledger, 12 Governor) stays. Its own README says it has no sandbox and nothing asks before a command runs, so the governor is only half there.</p>
+    <button type="button" id="test-load-freehand">Load Freehand's marks</button> <span class="mono te-note">Our reading of its README, not Microsoft's.</span>
+  </aside>
   <div class="test-wrap">
     <ol id="test-parts" class="test-parts"></ol>
     <div id="test-result" class="test-result" aria-live="polite"></div>

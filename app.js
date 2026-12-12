@@ -609,5 +609,16 @@
     b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(marks[n] === x.dataset.v)));
     render();
   });
+  const fh = document.getElementById("test-load-freehand");
+  if (fh) fh.addEventListener("click", () => {
+    // Freehand (github.com/microsoft/FreeHand), read as a line: one worker with a shell, no preset stations,
+    // tools or orchestration; a meter for context, cost and time; no sandbox and no approvals.
+    const FH = { "05": "weak", "06": "weak", "07": "none", "10": "has", "12": "weak" };
+    Object.keys(marks).forEach((k) => delete marks[k]); Object.assign(marks, FH);
+    localStorage.setItem(KEY, JSON.stringify(marks));
+    list.querySelectorAll("li").forEach((li) => li.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(marks[li.dataset.n] === x.dataset.v))));
+    render();
+    list.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   render();
 })();

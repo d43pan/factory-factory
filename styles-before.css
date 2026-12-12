@@ -338,3 +338,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .tr-foot { color: var(--ink-dim); margin: 8px 0 0; }
 @media (max-width: 900px) { .test-wrap { grid-template-columns: minmax(0, 1fr); } .test-result { position: static; } }
 @media (max-width: 400px) { .tp-opts button { padding: 6px 6px; font-size: 12px; } }
+.test-example { margin: 18px 0 4px; padding: 14px 16px; border-left: 4px solid var(--yellow); background: rgba(11,42,74,.55); font-size: 15px; }
+.test-example p { margin: 6px 0 10px; color: var(--ink-dim); }
+.test-example a { color: var(--yellow); }
+.test-example button { background: var(--yellow); color: #0f2f57; border: 0; padding: 8px 12px; font: 700 14px var(--mono, monospace); cursor: pointer; }
+.te-note { color: var(--ink-dim); font-size: 12.5px; }
