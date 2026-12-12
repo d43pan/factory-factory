@@ -26,6 +26,12 @@ the link and which pattern it stands in for, or add an entry to `hammers/index.j
 `slug`, `name`, `url` (the original), `credit`, `what` (one sentence), `instead_of` (pattern slugs), `outgrow`
 (when you'd need the factory instead, starting lowercase), `added`. `python3 scripts/check.py` validates it.
 
+## Prove the blueprint wrong
+
+The claim is that a factory usually needs the same 12 parts. If you run a line that works well without one of
+them, open a **Counterexample** issue: which part, what the line makes, and why it doesn't fail the way the
+blueprint says it should. The site's "Test it against yours" section walks through the parts and links the form.
+
 ## Add a pattern
 
 1. Start from the template. Either:

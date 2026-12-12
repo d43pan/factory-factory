@@ -1,0 +1,29 @@
+name: Counterexample
+description: A factory that runs well without one of the 12 parts. This is how the blueprint gets corrected.
+title: "Counterexample: "
+labels: ["counterexample"]
+body:
+  - type: markdown
+    attributes:
+      value: The claim is that a factory usually needs the same 12 parts. If yours works without one, show us and the blueprint changes.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part does it run without?
+      options: ["01 Charter", "02 Raw Materials", "03 Intake", "04 Blueprint", "05 Stations", "06 Tooling", "07 Foreman", "08 Quality Gate", "09 Shipping Dock", "10 Ledger", "11 Feedback Loop", "12 Governor"]
+    validations:
+      required: true
+  - type: textarea
+    id: line
+    attributes:
+      label: The factory
+      description: What it makes, how often, for whom, and a link if it's public.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it doesn't fail the way the blueprint says it should
+      description: The blueprint names what goes wrong without each part. What does your line do instead, and how long has it run that way?
+    validations:
+      required: true

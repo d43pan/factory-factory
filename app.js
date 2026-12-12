@@ -57,6 +57,7 @@
       asks: ["Budget caps", "Rate limits", "Human approvals", "Kill switch"],
       miss: "It runs all weekend, and the invoice arrives Monday." },
   ];
+  window.FF_PARTS = PARTS;
 
   const $ = (s) => document.querySelector(s);
   const SVGNS = "http://www.w3.org/2000/svg";
@@ -537,7 +538,7 @@
     const sl = $("#suggest-link");
     if (sl && REPO) { sl.href = gh("issues/new?template=suggest-link.yml"); sl.target = "_blank"; sl.rel = "noopener"; }
     $("#contrib-links").innerHTML = REPO
-      ? `<a class="btn" href="${gh("blob/main/CONTRIBUTING.md")}" target="_blank" rel="noopener">How to contribute</a> <a class="btn" href="${gh("issues/new?template=suggest-link.yml")}" target="_blank" rel="noopener">Suggest a factory link</a> <a class="btn" href="${gh("issues/new?template=new-factory.yml")}" target="_blank" rel="noopener">Propose a factory</a> <a class="btn" href="${gh("issues/new?template=field-report.yml")}" target="_blank" rel="noopener">File a field report</a>`
+      ? `<a class="btn" href="${gh("blob/main/CONTRIBUTING.md")}" target="_blank" rel="noopener">How to contribute</a> <a class="btn" href="${gh("issues/new?template=suggest-link.yml")}" target="_blank" rel="noopener">Suggest a factory link</a> <a class="btn" href="${gh("issues/new?template=new-factory.yml")}" target="_blank" rel="noopener">Propose a factory</a> <a class="btn" href="${gh("issues/new?template=field-report.yml")}" target="_blank" rel="noopener">File a field report</a> <a class="btn" href="${gh("issues/new?template=counterexample.yml")}" target="_blank" rel="noopener">File a counterexample</a>`
       : `How to contribute: see <code>CONTRIBUTING.md</code> in this folder.`;
     buildFields();
     let draft = null;
@@ -571,4 +572,42 @@
   const fab = document.getElementById("contribute-fab"), sec = document.getElementById("contribute");
   if (!fab || !sec || !("IntersectionObserver" in window)) return;
   new IntersectionObserver(([e]) => fab.classList.toggle("away", e.isIntersecting), { threshold: 0.15 }).observe(sec);
+})();
+
+// Test it against yours: mark each part of a line you run; missing parts show the failure the blueprint predicts.
+(() => {
+  const list = document.getElementById("test-parts"), out = document.getElementById("test-result");
+  if (!list || !out) return;
+  const REPO_ = (document.querySelector('meta[name="ff-repo"]') || {}).content || "";
+  const KEY = "ff-test", marks = JSON.parse(localStorage.getItem(KEY) || "{}");
+  const parts = (window.FF_PARTS || []).filter((p) => p.n !== "00");
+  const E = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const OPTS = [["has", "Has it"], ["weak", "Weak"], ["none", "Missing"]];
+  list.innerHTML = parts.map((p) => `<li data-n="${p.n}"><span class="tp-name"><b>${p.n}</b> ${E(p.name)}<small>${E(p.sub)}</small></span>` +
+    `<span class="tp-opts" role="group" aria-label="${E(p.name)}">${OPTS.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${marks[p.n] === v}">${l}</button>`).join("")}</span></li>`).join("");
+  const counter = (p) => REPO_ ? `https://github.com/${REPO_}/issues/new?template=counterexample.yml&title=${encodeURIComponent(`Counterexample: runs fine without ${p.name}`)}` : "#contribute";
+  function render() {
+    const done = parts.filter((p) => marks[p.n]);
+    if (!done.length) { out.innerHTML = "<p class=tr-lead>Mark each part to see what the blueprint predicts for your line.</p>"; return; }
+    const has = parts.filter((p) => marks[p.n] === "has").length;
+    const gaps = parts.filter((p) => marks[p.n] === "none" || marks[p.n] === "weak");
+    let h = `<p class=tr-score><b>${has}</b> of 12 present${done.length < 12 ? ` · ${12 - done.length} not marked yet` : ""}</p>`;
+    if (!gaps.length && done.length === 12) h += "<p class=tr-lead>All twelve. Either it's a factory, or you're being generous with yourself. Ask someone who runs it.</p>";
+    if (gaps.length) {
+      h += "<p class=tr-lead>The blueprint predicts:</p><ul class=tr-gaps>" + gaps.map((p) =>
+        `<li><b>${p.n} ${E(p.name)}</b>${marks[p.n] === "weak" ? " (weak)" : ""}: ${E(p.miss)} <a href="${counter(p)}" target="_blank" rel="noopener">Runs fine without it? Prove it</a></li>`).join("") + "</ul>";
+      h += "<p class=tr-foot>If those failures sound familiar, the matching part in a <a href=\"#patterns\">pattern</a> is the fix. If they don't, you've found a counterexample.</p>";
+    }
+    out.innerHTML = h;
+  }
+  list.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-v]"); if (!b) return;
+    const n = b.closest("li").dataset.n;
+    marks[n] = marks[n] === b.dataset.v ? undefined : b.dataset.v;
+    if (!marks[n]) delete marks[n];
+    localStorage.setItem(KEY, JSON.stringify(marks));
+    b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(marks[n] === x.dataset.v)));
+    render();
+  });
+  render();
 })();
