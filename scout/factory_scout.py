@@ -322,6 +322,32 @@ def x_status_text(u: str) -> str:
         return ""
 
 
+def _x_via_brave(h: str, days: int) -> list[dict] | None:
+    """Recent posts from one X account found by Brave web search; None if the search failed."""
+    key = brave_key()
+    if not key:
+        return None
+    fresh = "pw" if days <= 7 else "pm" if days <= 31 else "py"
+    try:
+        d = get_json(BRAVE_WEB + "?" + urllib.parse.urlencode(
+            {"q": f"site:x.com {h}", "count": 20, "freshness": fresh}), {"X-Subscription-Token": key})
+    except (urllib.error.URLError, TimeoutError, ValueError):
+        return None
+    out = []
+    for r in (d.get("web") or {}).get("results", []):
+        u = r.get("url", "")
+        if not re.search(rf"//(www\.)?(x|twitter)\.com/{re.escape(h)}/status/", u, re.I):
+            continue
+        text = " ".join([re.sub("<[^>]+>", "", r.get("description", ""))] +
+                        [re.sub("<[^>]+>", "", x) for x in r.get("extra_snippets", [])])
+        full = x_status_text(u)
+        if not re.search(CONFIG["x_keyword_regex"], full or text, re.I):
+            continue
+        out.append({"source": "x", "url": u.split("?")[0], "title": f"@{h}: {(full or text)[:60]}", "credit": h,
+                    "date": r.get("page_age", "")[:10], "text": full or text})
+    return out
+
+
 def src_x(days: int, notes: list) -> list[dict]:
     wl = HERE / "watchlist.csv"
     handles = [l.split(",")[0].strip().lstrip("@") for l in wl.read_text().splitlines()[1:]
@@ -335,10 +361,16 @@ def src_x(days: int, notes: list) -> list[dict]:
         try:
             d = get_json(f"https://api.fxtwitter.com/2/profile/{urllib.parse.quote(h)}/statuses")
         except (urllib.error.URLError, TimeoutError, ValueError):
-            notes.append(f"x: couldn't read @{h}")
-            continue
+            d = {}
         finally:
             time.sleep(1.0)
+        if not d.get("results"):
+            # FxTwitter's profile timelines fail often (500/404); search the account's posts on Brave instead.
+            found = _x_via_brave(h, days)
+            if found is None:
+                notes.append(f"x: couldn't read @{h} (FxTwitter and Brave both failed)")
+            out += found or []
+            continue
         for p in d.get("results") or []:
             text = p.get("text") or (p.get("raw_text") or {}).get("text") or ""
             try:
@@ -503,6 +535,9 @@ def write_digest(cands, notes, gathered, new, judged, spent) -> Path:
     d = DATA / "digests"
     d.mkdir(parents=True, exist_ok=True)
     p = d / f"{dt.date.today().isoformat()}.md"
+    n = 2
+    while p.exists():   # a second scan the same day gets its own file instead of replacing the first
+        p, n = d / f"{dt.date.today().isoformat()}-{n}.md", n + 1
     lines = [f"# Factory scout, {dt.date.today().isoformat()}", "",
              f"Gathered {gathered}, new {new}, judged {judged} (${spent:.4f}), candidates {len(cands)}.", ""]
     for c in sorted(cands, key=lambda r: -int(r["verdict"].get("detail", 0))):
