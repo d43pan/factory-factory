@@ -8,3 +8,4 @@ The installable skill (`plugin/`) ships a copy of `patterns/` and `scripts/check
 Paraphrase the original Hammer Factory Factory post; don't copy it. Link the Internet Archive copy (the live forum is gone).
 Run `python3 scripts/check.py` and `node --check app.js` after changes. Catalog entries need slug, title, kind, blurb, author, status (and based_on for forks).
 Status only moves up on a field report from a non-author (see CONTRIBUTING.md). Local preview: port 8195.
+The MCP server (`mcp/server.py`, stdlib only) is its own Coolify app at factoryfactory.dev/mcp and reads the same patterns/, hammers/, tricks/; keep its tools in step with the README list.

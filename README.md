@@ -45,6 +45,23 @@ under Customize → Skills. Other agents: copy `plugin/skills/factory-factory/` 
 The skill carries its own copy of the catalog; `python3 scripts/build_skill.py` refreshes it from the last
 commit, and CI fails when it's out of date.
 
+A second skill, `tricks-of-the-trade`, installs alongside it: prompts from `tricks/index.json` for when you
+already have the tool and just need a tip.
+
+## MCP server
+
+Any MCP client can use the catalog without installing anything: `https://factoryfactory.dev/mcp`
+(Streamable HTTP, read-only, no sign-in).
+
+```
+claude mcp add --transport http factory-factory https://factoryfactory.dev/mcp
+```
+
+Tools: `list_patterns`, `get_pattern`, `get_blueprint`, `hammer_test`, `find_hammers`, `find_tricks`,
+`check_factory`. It's `mcp/server.py`, standard library only; run it locally with `python3 mcp/server.py`
+(port 8796). It serves the same `patterns/`, `hammers/` and `tricks/` as the site and stores nothing.
+Reading your own projects and agent history stays with the skill.
+
 ## Contributing
 
 See `CONTRIBUTING.md`. In short: add a pattern (pull request or the "New factory" issue form), file a field
