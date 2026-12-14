@@ -18,7 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(os.environ.get("DATA_DIR") or Path(__file__).resolve().parent.parent)
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"]
 MAX_BODY = 512 * 1024
 SITE = "https://factoryfactory.dev"
@@ -123,15 +123,17 @@ def check_factory(markdown):
 
 
 S = lambda **p: {"type": "string", **p}
-B3 = {"type": ["boolean", "null"], "description": "true, false, or null if unsure"}
+B3 = {"type": ["boolean", "null"], "description": "true, false, or null only if you truly can't tell"}
 TOOLS = [
     ("list_patterns", list_patterns, "List the Factory Factory catalog: worked factory patterns (content, research, software, eval…) with status and author.",
      {"kind": S(description="Optional: only this kind, as listed in each entry's `kind`.")}, []),
     ("get_pattern", get_pattern, "Get one factory pattern as markdown: all 13 parts, from the Hammer Test to the Governor. Use as a starting point for a new factory.",
      {"slug": S(description="Pattern slug from list_patterns, e.g. content-factory. `factory-factory` is the blank template.")}, ["slug"]),
     ("get_blueprint", get_blueprint, "Get the 13 parts every factory needs and what breaks when each is missing.", {}, []),
-    ("hammer_test", hammer_test, "Decide whether a job needs a factory at all, or just a hammer (a single tool). Answer the three questions honestly; any no means hammer.",
-     {"made_often": B3, "good_is_written_down": B3, "line_costs_less": B3,
+    ("hammer_test", hammer_test, "Decide whether a job needs a factory at all, or just a hammer (a single tool). Answer the three questions from what the user told you, estimating where you can; any no means hammer.",
+     {"made_often": {**B3, "description": "Made dozens of times? Count per year: weekly is yes, monthly (12 a year) is usually no."},
+      "good_is_written_down": {**B3, "description": "Can good be written down before you start? If the user can describe what good looks like, that's true (suggest they write it down)."},
+      "line_costs_less": {**B3, "description": "Would a line cost less than doing it by hand, counting setup and upkeep? Estimate it: hours a year by hand against days to build. null only if you can't estimate."},
       "factory": S(description="Optional: the nearest pattern slug, to suggest hammers filed under it.")},
      ["made_often", "good_is_written_down", "line_costs_less"]),
     ("find_hammers", find_hammers, "Find single, ready-made tools (skills, plugins, CLIs) that do a job once, well, instead of building a factory.",
@@ -184,7 +186,10 @@ def rpc(msg):
         try:
             res = fn(**args)
         except TypeError as e:
-            return ok({"content": [{"type": "text", "text": f"Bad arguments: {e}"}], "isError": True})
+            schema = next(t["inputSchema"] for t in TOOL_LIST if t["name"] == name)
+            want = ", ".join(f"{k} ({'required' if k in schema['required'] else 'optional'}): {v.get('description', '')}"
+                             for k, v in schema["properties"].items()) or "no arguments"
+            return ok({"content": [{"type": "text", "text": f"Bad arguments ({e}). {name} takes: {want}"}], "isError": True})
         except (ValueError, OSError) as e:
             return ok({"content": [{"type": "text", "text": str(e)}], "isError": True})
         return ok({"content": [{"type": "text", "text": json.dumps(res, ensure_ascii=False, indent=1)}], "structuredContent": res})

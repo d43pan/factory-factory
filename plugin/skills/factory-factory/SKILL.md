@@ -1,6 +1,6 @@
 ---
 name: factory-factory
-description: Turn work someone keeps repeating into a "factory" (a repeatable production line, often with AI agents at some stations), from one project, several, or everything they've done. Use when the user wants to find the recurring parts of their work and turn them into a factory; asks "look at everything I've done", "what do I keep doing", "turn this into a factory/pipeline", "is this worth automating"; wants to see how others do the same work so they can learn from or copy it; wants a software, content, research or eval factory; or wants to audit an existing pipeline for missing parts (quality gate, ledger, feedback loop, budget cap, kill switch). Reads git history and, with permission, the user's agent session histories (Claude Code, Codex, OpenCode, Gemini CLI, Aider, shell), runs the Hammer Test honestly, researches how others do it, designs the factory in 13 parts from the nearest catalog pattern, and can scaffold a runnable skeleton.
+description: Decide whether a job is worth automating, and if it is, turn it into a "factory" (a repeatable production line, often with AI agents at some stations). Use for any question about whether something is worth automating or worth building a pipeline, workflow, agent or factory for - "is X worth automating?", "is this worth a factory?", "should I build a pipeline for our weekly report?", "should we automate our release notes/newsletter/reviews?" - even small or one-off ones: it runs the Hammer Test and usually says to use a hammer (a single ready-made tool), with links. Also use when the user wants to find what they keep repeating ("look at everything I've done", "what do I keep doing", "turn this into a factory/pipeline"), see how others do the same work to learn from or copy it, design a software, content, research or eval factory, or audit an existing pipeline for missing parts (quality gate, ledger, feedback loop, budget cap, kill switch). Reads git history and, with permission, agent session histories (Claude Code, Codex, OpenCode, Gemini CLI, Aider, shell), researches how others do it, designs the factory in 13 parts from the nearest catalog pattern, and can scaffold a runnable skeleton.
 license: MIT (skill) / CC BY 4.0 (patterns)
 compatibility: Any agent that can read files and run python3 (stdlib only). Web search and the gh CLI are used if present.
 metadata:
@@ -18,6 +18,21 @@ The 13 parts are defined in `references/parts.md`. The catalog of worked pattern
 (`patterns/index.json` lists them; `factory-factory.md` is the blank template). Every factory you write uses
 exactly the 13 headings `## 00 · The Hammer Test` … `## 12 · Governor`, then `## Assembly check`.
 `<skill>` below means the folder this file is in.
+
+## Quick verdict (one job, "is it worth it?")
+
+When the user names one job and asks whether it's worth automating or worth a factory, don't start the
+interview. Answer in one message:
+
+1. **The Hammer Test** on what they told you: made dozens of times (per year counts) · good can be written
+   down first (if they can describe good, that's a yes; suggest writing it down) · a line costs less than doing
+   it by hand, counting setup (estimate it: hours a year by hand against a few days to build and the upkeep).
+2. **The verdict**, plainly: hammer (usual), factory, or "find out first" with the one thing to count.
+3. **If hammer**: the hammers filed under the nearest pattern from https://factoryfactory.dev/hammers/index.json,
+   with link, credit and the `outgrow` line (when it would start to pay off), or a saved prompt or script when
+   none fits. If they already have the tool and the results are timid, the tricks list
+   (https://factoryfactory.dev/tricks/index.json) may be the answer instead.
+4. **If factory**: offer to design it (go to Step 0 with the scope already known).
 
 ## How to ask, every time
 
