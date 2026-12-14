@@ -15,6 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "plugin" / "skills" / "factory-factory"
+TRICKS = ROOT / "plugin" / "skills" / "tricks-of-the-trade"
 WORKTREE = "--worktree" in sys.argv
 
 
@@ -22,16 +23,18 @@ def sources() -> dict[str, bytes]:
     """path relative to ROOT -> content, from HEAD (default) or the working tree."""
     if WORKTREE:
         files = [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "patterns").glob("*.md"))]
-        files += ["patterns/index.json", "scripts/check.py"]
+        files += ["patterns/index.json", "scripts/check.py", "tricks/index.json"]
         return {f: (ROOT / f).read_bytes() for f in files}
     ls = subprocess.run(["git", "ls-tree", "--name-only", "HEAD", "patterns/"], cwd=ROOT,
                         capture_output=True, text=True, check=True).stdout.split()
-    files = [f for f in ls if f.endswith(".md")] + ["patterns/index.json", "scripts/check.py"]
+    files = [f for f in ls if f.endswith(".md")] + ["patterns/index.json", "scripts/check.py", "tricks/index.json"]
     return {f: subprocess.run(["git", "show", f"HEAD:{f}"], cwd=ROOT, capture_output=True, check=True).stdout
             for f in files}
 
 
 def target(rel: str) -> Path:
+    if rel == "tricks/index.json":
+        return TRICKS / "tricks.json"
     return SKILL / ("scripts" if rel.startswith("scripts/") else "patterns") / Path(rel).name
 
 
@@ -64,12 +67,13 @@ def main() -> int:
     if "--zip" in sys.argv:
         dist = ROOT / "dist"
         dist.mkdir(exist_ok=True)
-        z = dist / "factory-factory-skill.zip"
-        with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
-            for f in sorted(SKILL.rglob("*")):
-                if f.is_file() and "__pycache__" not in f.parts:
-                    zf.write(f, Path("factory-factory") / f.relative_to(SKILL))
-        print(f"wrote {z.relative_to(ROOT)}")
+        for d in (SKILL, TRICKS):   # one zip per skill: Claude.ai takes one skill per upload
+            z = dist / f"{d.name}-skill.zip"
+            with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
+                for f in sorted(d.rglob("*")):
+                    if f.is_file() and "__pycache__" not in f.parts:
+                        zf.write(f, Path(d.name) / f.relative_to(d))
+            print(f"wrote {z.relative_to(ROOT)}")
     return 0
 
 

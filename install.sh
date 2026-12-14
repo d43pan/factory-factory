@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install the Factory Factory skill for every agent harness found on this machine.
+# Install the Factory Factory skills (factory-factory and tricks-of-the-trade) for every agent harness found on this machine.
 #
 #   curl -fsSL https://raw.githubusercontent.com/d43pan/factory-factory/main/install.sh | sh
 #   sh install.sh --only claude,codex      # just these
@@ -16,8 +16,8 @@
 # Claude Code users can instead: /plugin install factory-factory --marketplace d43pan/factory-factory
 set -eu
 
-ZIP_URL="https://github.com/d43pan/factory-factory/releases/download/skill-latest/factory-factory-skill.zip"
-NAME="factory-factory"
+RELEASE="https://github.com/d43pan/factory-factory/releases/download/skill-latest"
+NAMES="factory-factory tricks-of-the-trade"
 ONLY=""; PROJECT=0; FROM=""; UNINSTALL=0
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -43,32 +43,34 @@ else
 fi
 
 if [ "$UNINSTALL" = 1 ]; then
-  for t in $TARGETS; do
+  for t in $TARGETS; do for NAME in $NAMES; do
     if [ -f "$t/$NAME/SKILL.md" ]; then rm -rf "${t:?}/$NAME"; echo "removed $t/$NAME"; fi
-  done
+  done; done
   exit 0
 fi
 
 command -v python3 >/dev/null || { echo "needs python3 (the skill's scripts use it too)" >&2; exit 1; }
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
-if [ -n "$FROM" ]; then
-  SRC="$FROM"
-else
-  echo "downloading the skill…"
-  curl -fsSL "$ZIP_URL" -o "$TMP/skill.zip"
-  python3 -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$TMP/skill.zip" "$TMP/x"
-  SRC="$TMP/x/$NAME"
-fi
-[ -f "$SRC/SKILL.md" ] || { echo "no SKILL.md in $SRC" >&2; exit 1; }
-
-for t in $TARGETS; do
-  mkdir -p "$t"
-  if [ -e "$t/$NAME" ] && [ ! -f "$t/$NAME/SKILL.md" ]; then
-    echo "skipped $t/$NAME: something else is there"; continue
+for NAME in $NAMES; do
+  if [ -n "$FROM" ]; then
+    # --from points at one skill folder (plugin/skills/factory-factory); its siblings are the other skills
+    SRC="$(dirname "$FROM")/$NAME"
+  else
+    echo "downloading $NAME…"
+    curl -fsSL "$RELEASE/$NAME-skill.zip" -o "$TMP/$NAME.zip" || { echo "couldn't download $NAME, skipped"; continue; }
+    python3 -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$TMP/$NAME.zip" "$TMP/x"
+    SRC="$TMP/x/$NAME"
   fi
-  rm -rf "${t:?}/$NAME"
-  cp -R "$SRC" "$t/$NAME"
-  echo "installed $t/$NAME"
+  [ -f "$SRC/SKILL.md" ] || { echo "no SKILL.md in $SRC, skipped $NAME" >&2; continue; }
+  for t in $TARGETS; do
+    mkdir -p "$t"
+    if [ -e "$t/$NAME" ] && [ ! -f "$t/$NAME/SKILL.md" ]; then
+      echo "skipped $t/$NAME: something else is there"; continue
+    fi
+    rm -rf "${t:?}/$NAME"
+    cp -R "$SRC" "$t/$NAME"
+    echo "installed $t/$NAME"
+  done
 done
 echo
 echo "Start a new session in your agent and ask, for example:"

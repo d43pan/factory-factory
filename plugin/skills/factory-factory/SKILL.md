@@ -70,6 +70,9 @@ Show the recurring units (a short table with the evidence) and anything already 
 Check the hammers list first: https://factoryfactory.dev/hammers/index.json holds single, ready-made tools
 (skills, plugins, CLIs) filed under the factory each one replaces (`instead_of`). Offer any that fit, with the
 link and credit, and its `outgrow` line so they know when the factory would pay off.
+If they already have the right tool and the trouble is timid results, the answer may be a trick, not a
+hammer: https://factoryfactory.dev/tricks/index.json lists prompts that get more from the same agent (the
+tricks-of-the-trade skill applies them).
 Ask whether they want that or the factory anyway; don't argue twice. With several picks, design one at a time,
 biggest win first, and keep a `factory/README.md` listing them (the factory floor), sharing one ledger
 folder and one governor where that makes sense.

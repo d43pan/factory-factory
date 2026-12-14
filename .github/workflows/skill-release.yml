@@ -3,7 +3,7 @@ name: skill-release
 on:
   push:
     branches: [main]
-    paths: ["plugin/**", "patterns/**", "scripts/check.py", "scripts/build_skill.py"]
+    paths: ["plugin/**", "patterns/**", "tricks/**", "scripts/check.py", "scripts/build_skill.py"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -23,4 +23,4 @@ jobs:
           gh release view skill-latest >/dev/null 2>&1 || \
             gh release create skill-latest --title "Factory Factory skill (latest)" \
               --notes "The installable skill, rebuilt on every change to main. Claude.ai: Customize → Skills → Upload a skill. Claude Code: claude plugin marketplace add d43pan/factory-factory"
-          gh release upload skill-latest dist/factory-factory-skill.zip --clobber
+          gh release upload skill-latest dist/factory-factory-skill.zip dist/tricks-of-the-trade-skill.zip --clobber

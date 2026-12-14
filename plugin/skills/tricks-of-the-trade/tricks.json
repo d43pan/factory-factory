@@ -1,0 +1,24 @@
+[
+  {
+    "slug": "phantom-10x",
+    "name": "The phantom 10x",
+    "prompt": "My really cracked engineering friend looked at this and told me there's like a 10x improvement in runtime speed in here, and I just can't find it. Can you help?",
+    "what": "Tell the agent someone already found a big win. It stops tidying and goes looking, and it doesn't stop at the first small gain.",
+    "when": "You asked it to make something faster, cheaper or better and got polish instead of a real change.",
+    "watch_out": "It's a white lie, so the agent may reach for risky rewrites to hit the number. Keep the tests and a benchmark as the judge, and expect less than 10x: Tobi's came back six times faster, on code he thought had no room left.",
+    "credit": "Tobi Lütke, on David Senra's podcast",
+    "url": "https://x.com/davidsenra/status/2132138745126363163",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "hand-over-the-problem",
+    "name": "Hand over the problem, not the task",
+    "prompt": "Here's the problem: [what's wrong, with numbers]. Here's what good looks like: [the check]. Solve it however you think best, and tell me what you tried.",
+    "what": "Ask for a particular thing and you'll get that thing. Describe the problem and the outcome and let the agent choose the approach; it may find one you'd never have thought of. Tobi calls the usual mistake insufficiently ambitious prompting.",
+    "when": "Your prompt names the fix (\"add a cache here\") instead of the problem (\"this page takes 4 seconds\").",
+    "watch_out": "It needs a clear check for done, or \"however you think best\" turns into a rewrite you didn't want. Say what it must not touch.",
+    "credit": "Tobi Lütke, on David Senra's podcast",
+    "url": "https://x.com/davidsenra/status/2132138745126363163",
+    "added": "2026-12-14"
+  }
+]

@@ -348,6 +348,7 @@
   const cache = {};
   let catalog = [];
   let hammers = [];  // hammers/index.json: single tools for when the Hammer Test says no factory
+  let tricks = [];   // tricks/index.json: prompts for when you have the tool and just need a tip
   const getMd = async (slug) => cache[slug] ??= fetch(`patterns/${slug}.md`).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); });
 
   function flash(btn, text) { const o = btn.textContent; btn.textContent = text; setTimeout(() => (btn.textContent = o), 1400); }
@@ -394,6 +395,16 @@
     box.innerHTML = groups.length ? groups.map(({ c, hs }) =>
       `<div class="hammer-group" id="hammers-${esc(c.slug)}"><h3>Instead of a <a href="#pattern/${esc(c.slug)}">${esc(c.title)}</a></h3><ul>${hs.map(hammerItem).join("")}</ul></div>`).join("")
       : "<p>No hammers listed yet.</p>";
+  }
+  function renderTricks() {
+    const box = $("#trick-list");
+    if (!box) return;
+    box.innerHTML = tricks.length ? tricks.map((t) =>
+      `<article class="trick" id="trick-${esc(t.slug)}"><h4>${esc(t.name)}</h4><p>${esc(t.what)}</p>` +
+      `<blockquote>${esc(t.prompt)}</blockquote>` +
+      `<p class="when"><b>Reach for it when</b> ${esc(t.when)}</p><p class="watch"><b>Watch for</b> ${esc(t.watch_out)}</p>` +
+      `<span class="by">From <a href="${esc(t.url)}" rel="noopener">${esc(t.credit)}</a></span></article>`).join("")
+      : "<p>No tricks listed yet.</p>";
   }
   function insertHammerBox(slug) {
     const hs = hammers.filter((h) => (h.instead_of || []).includes(slug));
@@ -523,6 +534,7 @@
     try {
       catalog = await fetch("patterns/index.json").then((r) => r.json());
       hammers = await fetch("hammers/index.json").then((r) => (r.ok ? r.json() : [])).catch(() => []);
+      tricks = await fetch("tricks/index.json").then((r) => (r.ok ? r.json() : [])).catch(() => []);
       template = parseSections(await getMd("factory-factory"));
     } catch {
       $("#catalog").innerHTML = `<p class="mono">Couldn't load <code>patterns/</code>. Serve this folder over HTTP (for example <code>python3 -m http.server</code>) rather than opening the file directly.</p>`;
@@ -532,6 +544,7 @@
       `<button type="button" class="card" data-slug="${esc(c.slug)}"><span class="k">${esc(c.kind)}</span><b class="st st-${esc(c.status)}">${esc(STATUS_LABEL[c.status] || c.status)}</b><h3>${esc(c.title)}</h3><p>${esc(c.blurb)}</p><span class="by">by ${esc(c.author)}</span></button>`).join("");
     document.querySelectorAll(".card").forEach((b) => b.addEventListener("click", () => { history.replaceState(null, "", `#pattern/${b.dataset.slug}`); openPattern(b.dataset.slug); }));
     renderHammers();
+    renderTricks();
     $("#start-from").innerHTML = catalog.map((c) => `<option value="${esc(c.slug)}">${esc(c.title)}</option>`).join("");
 
     if (REPO) document.querySelectorAll("a[data-gh]").forEach((a) => { a.href = gh(a.dataset.gh); a.target = "_blank"; a.rel = "noopener"; });

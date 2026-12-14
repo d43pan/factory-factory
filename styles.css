@@ -351,6 +351,16 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .hammer-box li { padding: 8px 0 0; }
 .hammer-box a { color: var(--blue); font-weight: 600; }
 .hammer-box .by, .hammer-box .outgrow { color: #5b6470; font-size: 13.5px; }
+/* tricks of the trade */
+.tricks-h { font: 800 30px/1.1 var(--display); margin: 44px 0 6px; }
+.trick-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 16px; margin: 18px 0 10px; }
+.trick { border: 1.5px solid var(--line); background: rgba(15,47,87,.6); padding: 16px 18px; font-size: 15.5px; }
+.trick h4 { font: 800 22px/1.15 var(--display); margin: 0 0 8px; }
+.trick p { margin: 0 0 10px; }
+.trick blockquote { margin: 0 0 12px; padding: 10px 14px; border-left: 4px solid var(--yellow); background: rgba(0,0,0,.22); font-style: italic; }
+.trick .when, .trick .watch { color: var(--ink-dim); font-size: 14.5px; }
+.trick .when b, .trick .watch b { color: var(--ink); }
+.trick .by { color: var(--ink-dim); font-size: 13px; }
 .verdict a { color: var(--yellow); }
 @media (max-width: 640px) { .md table { display: block; overflow-x: auto; } .sheet-bar { gap: 6px; } }
 

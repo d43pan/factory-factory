@@ -90,6 +90,33 @@ def check_hammers(slugs: set) -> dict[str, list[str]]:
     return problems
 
 
+TRICK_FIELDS = ("slug", "name", "prompt", "what", "when", "watch_out", "credit", "url", "added")
+
+
+def check_tricks() -> dict[str, list[str]]:
+    """tricks/index.json: prompts for when you already have the tool and just need a tip."""
+    f = PATTERNS.parent / "tricks" / "index.json"
+    if not f.exists():
+        return {}
+    try:
+        tricks = json.loads(f.read_text(encoding="utf-8"))
+    except ValueError as e:
+        return {"tricks/index.json": [str(e)]}
+    problems, seen = {}, set()
+    for i, t in enumerate(tricks):
+        errs = [f"missing field `{k}`" for k in TRICK_FIELDS if not t.get(k)]
+        if t.get("slug") in seen:
+            errs.append("duplicate slug")
+        seen.add(t.get("slug"))
+        if t.get("slug") and not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", t["slug"]):
+            errs.append("slug must be lowercase-with-dashes")
+        if t.get("url") and not str(t["url"]).startswith("https://"):
+            errs.append("url must be an https:// link to whoever said it first")
+        if errs:
+            problems[f"tricks/index.json entry {i + 1} ({t.get('slug', '?')})"] = errs
+    return problems
+
+
 def main() -> int:
     if len(sys.argv) > 1:
         return check_files(sys.argv[1:])
@@ -135,6 +162,7 @@ def main() -> int:
             problems[f"patterns/{path.name}"] = errs
 
     problems.update(check_hammers({e.get("slug") for e in catalog}))
+    problems.update(check_tricks())
 
     if problems:
         for where, errs in problems.items():
