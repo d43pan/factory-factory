@@ -939,5 +939,41 @@
     ],
     "outgrow": "you need line-wide limits on spend, rate and permissions, not just isolation",
     "added": "2026-12-14"
+  },
+  {
+    "slug": "claude-remote-approver",
+    "name": "claude-remote-approver",
+    "url": "https://github.com/yuuichieguchi/claude-remote-approver",
+    "credit": "Yuuichi Eguchi",
+    "what": "A Claude Code hook that sends each permission prompt to your phone over ntfy with Approve and Deny buttons. No answer before the timeout, and the prompt falls back to the terminal.",
+    "parts": [
+      "12"
+    ],
+    "outgrow": "the gate has to cover agents other than Claude Code, more than one approver, rules for which actions need sign-off, or an audit log of who approved what",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "gotohuman",
+    "name": "gotoHuman",
+    "url": "https://www.gotohuman.com",
+    "credit": "gotoHuman",
+    "what": "A hosted approval inbox with an MCP server: any MCP agent can ask for a review, and a person approves or denies on a web form, by email or in Slack. Free plan: 300 reviews a month.",
+    "parts": [
+      "12"
+    ],
+    "outgrow": "approvals have to follow spend rules or budget caps, span several teams, keep a long history, or run on your own servers",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "trigger-dev-waitpoint-tokens",
+    "name": "Trigger.dev waitpoint tokens",
+    "url": "https://trigger.dev/docs/wait-for-token",
+    "credit": "Trigger.dev",
+    "what": "A pipeline step pauses on a token, costing nothing while it waits, until a person completes it from a link, a Slack button or the API; then it resumes or times out.",
+    "parts": [
+      "12"
+    ],
+    "outgrow": "you need the approval screen, routing, policies and audit built for you, not just the pause and resume",
+    "added": "2026-12-14"
   }
 ]

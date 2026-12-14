@@ -359,8 +359,18 @@
   let tricks = [];   // tricks/index.json: prompts for when you have the tool and just need a tip
   const getMd = async (slug) => cache[slug] ??= fetch(`patterns/${slug}.md`).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); });
 
+  // iona-analytics (collect.factoryfactory.dev): pattern opens, copy buttons and outbound links. No-op if blocked.
+  const track = (name, props) => { try { if (window.iona) window.iona.track(name, props); } catch { /* ignore */ } };
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a[href^='http']");
+    if (!a || a.host === location.host) return;
+    const kind = a.closest(".hammer-group, .part-hammers, .hammer-box") ? "hammer"
+      : a.closest(".trick") ? "trick" : a.host.endsWith("github.com") ? "github" : "other";
+    track("link_clicked", { href: a.href.slice(0, 300), host: a.host, kind });
+  });
   function flash(btn, text) { const o = btn.textContent; btn.textContent = text; setTimeout(() => (btn.textContent = o), 1400); }
   async function copy(text, btn) {
+    track("copy_clicked", { what: btn.closest("[id]")?.id || "", text: String(text).slice(0, 80) });
     try { await navigator.clipboard.writeText(text); flash(btn, "Copied"); }
     catch { flash(btn, "Copy blocked"); }
   }
@@ -374,6 +384,7 @@
   async function openPattern(slug, scroll = true) {
     const meta = catalog.find((c) => c.slug === slug);
     if (!meta) return;
+    track("pattern_opened", { slug });
     const md = await getMd(slug);
     $("#viewer").hidden = false;
     $("#viewer-file").textContent = `patterns/${slug}.md`;

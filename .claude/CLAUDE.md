@@ -16,7 +16,7 @@ Repo rules live in `AGENTS.md`.
 - auth: none
 - db: none
 - monitoring: none
-- analytics: none
+- analytics: iona  # iona-analytics collector at https://collect.factoryfactory.dev, site_id factoryfactory (wired 2026-12-14)
 - email: none
 
 ## Deploy

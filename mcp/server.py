@@ -14,6 +14,11 @@ import os
 import re
 import sys
 import tempfile
+import hashlib
+import secrets
+import threading
+import time
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -159,9 +164,39 @@ INSTRUCTIONS = ("Factory Factory: patterns for building factories (repeatable pr
                 "factory-factory skill's job: " + SITE + "/#install")
 
 
+# ---------- usage counts ----------
+# One event per initialize and per tool call, sent to iona-analytics (site factoryfactory, source server, channel mcp)
+# when ANALYTICS_URL is set (the Dockerfile sets it; local runs send nothing). No arguments' free text is sent, only
+# which tool, which pattern or part, and the client's name. The visitor id is a hash of IP + user agent with a
+# salt that changes each day and on every restart, so it can't be joined to anything else.
+ANALYTICS_URL = os.environ.get("ANALYTICS_URL", "")
+ANALYTICS_ENV = os.environ.get("ANALYTICS_ENV", "development")
+_SALT = secrets.token_hex(16)
+
+
+def count(event, props, ctx):
+    if not ANALYTICS_URL:
+        return
+    day = time.strftime("%Y-%m-%d", time.gmtime())
+    anon = hashlib.sha256(f"{_SALT}|{day}|{ctx.get('ip', '')}|{ctx.get('ua', '')}".encode()).hexdigest()[:24]
+    body = json.dumps({"event_id": secrets.token_hex(13), "event_time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                       "schema_version": 1, "site_id": "factoryfactory", "source": "server", "channel": "mcp",
+                       "environment": ANALYTICS_ENV, "event_type": "track", "event_name": event,
+                       "anonymous_id": "mcp_" + anon, "properties": props}).encode()
+
+    def send():
+        try:
+            req = urllib.request.Request(ANALYTICS_URL, data=body, headers={"Content-Type": "application/json",
+                                         "User-Agent": "factory-factory-mcp/" + VERSION})
+            urllib.request.urlopen(req, timeout=5).read()
+        except Exception:  # counting must never break the server
+            pass
+    threading.Thread(target=send, daemon=True).start()
+
+
 # ---------- JSON-RPC ----------
 
-def rpc(msg):
+def rpc(msg, ctx=None):
     """One JSON-RPC message in, one response out (None for notifications)."""
     if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0" or not isinstance(msg.get("method"), str):
         return {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid Request"}}
@@ -170,7 +205,10 @@ def rpc(msg):
         return None
     ok = lambda r: {"jsonrpc": "2.0", "id": mid, "result": r}
     err = lambda c, m: {"jsonrpc": "2.0", "id": mid, "error": {"code": c, "message": m}}
+    ctx = ctx or {}
     if method == "initialize":
+        ci = params.get("clientInfo") or {}
+        count("mcp_connected", {"client": str(ci.get("name", ""))[:60], "client_version": str(ci.get("version", ""))[:30]}, ctx)
         want = params.get("protocolVersion")
         return ok({"protocolVersion": want if want in PROTOCOLS else PROTOCOLS[0],
                    "capabilities": {"tools": {"listChanged": False}},
@@ -187,6 +225,7 @@ def rpc(msg):
             return err(-32602, f"Unknown tool: {name}")
         if not isinstance(args, dict):
             return err(-32602, "arguments must be an object")
+        count("mcp_tool_called", {"tool": name, **{k: str(args[k])[:60] for k in ("slug", "factory", "part") if args.get(k)}}, ctx)
         try:
             res = fn(**args)
         except TypeError as e:
@@ -250,10 +289,12 @@ class Handler(BaseHTTPRequestHandler):
             msg = json.loads(self.rfile.read(n) or b"null")
         except ValueError:
             return self.send(400, json.dumps({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}}).encode())
+        ctx = {"ip": (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip(),
+               "ua": self.headers.get("User-Agent", "")}
         if isinstance(msg, list):   # batches (2025-03-26)
-            out = [r for r in (rpc(m) for m in msg) if r is not None]
+            out = [r for r in (rpc(m, ctx) for m in msg) if r is not None]
             return self.send(200, json.dumps(out).encode()) if out else self.send(202)
-        res = rpc(msg)
+        res = rpc(msg, ctx)
         if res is None:
             return self.send(202)
         self.send(200, json.dumps(res, ensure_ascii=False).encode())
