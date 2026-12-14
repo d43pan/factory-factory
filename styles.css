@@ -417,3 +417,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .clip { margin: 2rem 0 0; }
 .clip video { width: 100%; aspect-ratio: 16 / 9; display: block; background: #111; border-radius: 10px; }
 .clip figcaption { margin-top: .6rem; font-size: .85rem; line-height: 1.5; opacity: .8; }
+
+/* hammers for one part, in the blueprint panel */
+.part-hammers { margin: 0 0 6px; padding-left: 18px; }
+.part-hammers li { margin: 3px 0; }
+.part-hammers .by { color: var(--ink-dim); font-size: 13px; }
+.part-more { font-size: 14px; margin: 0 0 14px; }

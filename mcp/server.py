@@ -71,13 +71,16 @@ def get_blueprint():
             "url": f"{SITE}/#blueprint"}
 
 
-def find_hammers(factory=None, query=None):
+def find_hammers(factory=None, query=None, part=None):
     hs = load("hammers/index.json")
     if factory:
         hs = [h for h in hs if factory in (h.get("instead_of") or [])]
+    if part:
+        part = str(part).strip().zfill(2)[:2]
+        hs = [h for h in hs if part in (h.get("parts") or [])]
     hs = rank(hs, query, ("name", "what", "outgrow"))
     return {"hammers": hs, "count": len(hs), "browse": f"{SITE}/#hammers",
-            "note": "Single tools that do the job once, filed under the factory each one saves you from building. Credit and link the original when you use one."}
+            "note": "Single tools that do the job once: some replace a whole factory (instead_of), some do one blueprint part (parts, 00-12) so you can buy that part and build the rest. Credit and link the original when you use one."}
 
 
 def find_tricks(situation=None):
@@ -138,7 +141,8 @@ TOOLS = [
      ["made_often", "good_is_written_down", "line_costs_less"]),
     ("find_hammers", find_hammers, "Find single, ready-made tools (skills, plugins, CLIs) that do a job once, well, instead of building a factory.",
      {"factory": S(description="Optional: pattern slug the hammer replaces, e.g. research-factory."),
-      "query": S(description="Optional: what you're trying to do, in plain words.")}, []),
+      "query": S(description="Optional: what you're trying to do, in plain words."),
+      "part": S(description="Optional: a blueprint part number, 00 to 12 (e.g. 08 for Quality Gate), to find tools that do just that part.")}, []),
     ("find_tricks", find_tricks, "Find prompting tricks of the trade for when you already have the tool and just need a tip (e.g. the agent made only small changes).",
      {"situation": S(description="Optional: what you asked for and what came back.")}, []),
     ("check_factory", check_factory, "Check a factory design (markdown) against the 13-part format and list every problem.",

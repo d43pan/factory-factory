@@ -251,6 +251,7 @@
       <ul>${p.asks.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
       <h4>Without it</h4>
       <p class="miss">${esc(p.miss)}</p>
+      ${partHammerList(p.n)}
       ${btn}`;
     $("#panel-act").addEventListener("click", () => {
       if (p.n === "00") setHammer(!state.hammer);
@@ -258,6 +259,13 @@
     });
   }
 
+  function partHammerList(n) {
+    const hs = (window.ffHammers || []).filter((h) => (h.parts || []).includes(n));
+    if (!hs.length) return "";
+    return `<h4>Hammers for just this part</h4><ul class="part-hammers">${hs.map((h) =>
+      `<li><a href="${esc(h.url)}" rel="noopener">${esc(h.name)}</a> <span class="by">by ${esc(h.credit)}</span></li>`).join("")}</ul>` +
+      `<p class="part-more"><a href="#hammers-part-${esc(n)}">What each one does, and when you'd outgrow it</a></p>`;
+  }
   function select(n) { state.sel = n; refresh(); const g = svg.querySelector(`[data-n="${n}"]`); if (g) g.focus(); }
   function setHammer(on) {
     state.hammer = on;
@@ -395,6 +403,11 @@
     box.innerHTML = groups.length ? groups.map(({ c, hs }) =>
       `<div class="hammer-group" id="hammers-${esc(c.slug)}"><h3>Instead of a <a href="#pattern/${esc(c.slug)}">${esc(c.title)}</a></h3><ul>${hs.map(hammerItem).join("")}</ul></div>`).join("")
       : "<p>No hammers listed yet.</p>";
+    const pbox = $("#part-hammer-list");
+    if (!pbox) return;
+    const pgroups = PARTS.map((p) => ({ p, hs: hammers.filter((h) => (h.parts || []).includes(p.n)) })).filter((g) => g.hs.length);
+    pbox.innerHTML = pgroups.map(({ p, hs }) =>
+      `<div class="hammer-group" id="hammers-part-${esc(p.n)}"><h3>${esc(p.n)} · ${esc(p.name)}</h3><ul>${hs.map(hammerItem).join("")}</ul></div>`).join("");
   }
   function renderTricks() {
     const box = $("#trick-list");
@@ -534,6 +547,7 @@
     try {
       catalog = await fetch("patterns/index.json").then((r) => r.json());
       hammers = await fetch("hammers/index.json").then((r) => (r.ok ? r.json() : [])).catch(() => []);
+      window.ffHammers = hammers;
       tricks = await fetch("tricks/index.json").then((r) => (r.ok ? r.json() : [])).catch(() => []);
       template = parseSections(await getMd("factory-factory"));
     } catch {
@@ -544,6 +558,7 @@
       `<button type="button" class="card" data-slug="${esc(c.slug)}"><span class="k">${esc(c.kind)}</span><b class="st st-${esc(c.status)}">${esc(STATUS_LABEL[c.status] || c.status)}</b><h3>${esc(c.title)}</h3><p>${esc(c.blurb)}</p><span class="by">by ${esc(c.author)}</span></button>`).join("");
     document.querySelectorAll(".card").forEach((b) => b.addEventListener("click", () => { history.replaceState(null, "", `#pattern/${b.dataset.slug}`); openPattern(b.dataset.slug); }));
     renderHammers();
+    refresh();
     renderTricks();
     $("#start-from").innerHTML = catalog.map((c) => `<option value="${esc(c.slug)}">${esc(c.title)}</option>`).join("");
 

@@ -58,7 +58,8 @@ def check_files(paths: list[str]) -> int:
     return 1 if bad else 0
 
 
-HAMMER_FIELDS = ("slug", "name", "url", "credit", "what", "instead_of", "outgrow", "added")
+HAMMER_FIELDS = ("slug", "name", "url", "credit", "what", "outgrow", "added")
+PART_NUMBERS = {f"{n:02d}" for n in range(13)}
 
 
 def check_hammers(slugs: set) -> dict[str, list[str]]:
@@ -73,6 +74,11 @@ def check_hammers(slugs: set) -> dict[str, list[str]]:
     problems, seen = {}, set()
     for i, h in enumerate(hammers):
         errs = [f"missing field `{k}`" for k in HAMMER_FIELDS if not h.get(k)]
+        if not h.get("instead_of") and not h.get("parts"):
+            errs.append("needs `instead_of` (a pattern it replaces) or `parts` (blueprint parts it does), or both")
+        for n in h.get("parts") or []:
+            if n not in PART_NUMBERS:
+                errs.append(f"parts `{n}` isn't a blueprint part (00 to 12)")
         if h.get("slug") in seen:
             errs.append("duplicate slug")
         seen.add(h.get("slug"))

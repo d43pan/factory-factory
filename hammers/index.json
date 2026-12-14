@@ -73,6 +73,9 @@
     "instead_of": [
       "software-factory"
     ],
+    "parts": [
+      "07"
+    ],
     "outgrow": "tickets arrive faster than you can hand them out, and every change needs the same review and test gate before it merges.",
     "added": "2026-12-12",
     "via": "manual"
@@ -258,5 +261,683 @@
     "outgrow": "the orphans were never in the catalog to begin with, which is most shadow IT and AI-built tools.",
     "added": "2026-12-14",
     "via": "manual"
+  },
+  {
+    "slug": "xkcd-is-it-worth-the-time",
+    "name": "xkcd 1205: Is It Worth the Time?",
+    "url": "https://xkcd.com/1205/",
+    "credit": "Randall Munroe (xkcd)",
+    "what": "A one-glance chart of how much time you can spend automating a task, given how often you do it and how much time automation saves, measured over five years.",
+    "parts": [
+      "00"
+    ],
+    "outgrow": "you have many candidate jobs to rank and need real counts, setup costs and a written go/no-go per job",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "xkcd-automation",
+    "name": "xkcd 1319: Automation",
+    "url": "https://xkcd.com/1319/",
+    "credit": "Randall Munroe (xkcd)",
+    "what": "The cautionary companion chart: automation work tends to grow until it eats the time it was meant to save. Use it to pad your setup estimate honestly.",
+    "parts": [
+      "00"
+    ],
+    "outgrow": "you need to track actual build-and-maintain hours against hand-time saved instead of guessing",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "atuin",
+    "name": "Atuin",
+    "url": "https://github.com/atuinsh/atuin",
+    "credit": "Ellie Huxtable and the Atuin team",
+    "what": "Searchable shell history synced across machines; `atuin stats` shows which commands you actually run most, so you can count how often a job really repeats.",
+    "parts": [
+      "00"
+    ],
+    "outgrow": "you need to count repeats across git history, agent sessions and tickets, not just shell commands",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "ccusage",
+    "name": "ccusage",
+    "url": "https://github.com/ccusage/ccusage",
+    "credit": "ryoppippi",
+    "what": "Reads local Claude Code (and Codex) logs and reports token use and cost per day, session or block, so you know what an agent run of a job actually costs.",
+    "parts": [
+      "00",
+      "10"
+    ],
+    "outgrow": "you need cost per unit of output across every station, with budgets and caps, not just per-session totals",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "agents-md",
+    "name": "AGENTS.md",
+    "url": "https://agents.md/",
+    "credit": "the AGENTS.md project (OpenAI, Google, Cursor and others)",
+    "what": "A plain-markdown convention for telling coding agents what a repo is, how to build and test it, and its rules. Read by Codex, Cursor, OpenCode and more.",
+    "parts": [
+      "01"
+    ],
+    "outgrow": "you need a full charter: unit of output, customer, throughput targets and what's out of scope, not just repo instructions",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "ruler",
+    "name": "Ruler",
+    "url": "https://github.com/intellectronica/ruler",
+    "credit": "Eleanor Berger (intellectronica)",
+    "what": "Keeps one set of agent rules in .ruler/ and writes them out to each tool's file (CLAUDE.md, AGENTS.md, Cursor rules, Copilot instructions) so every agent reads the same charter.",
+    "parts": [
+      "01"
+    ],
+    "outgrow": "the charter has to govern many stations and repos with versioning and owner sign-off",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "bmad-method",
+    "name": "BMAD Method",
+    "url": "https://github.com/bmad-code-org/BMAD-METHOD",
+    "credit": "Brian Madison / BMad Code",
+    "what": "Agent personas (analyst, PM, architect) that walk you through a project brief and PRD before any code, installable into Claude Code, Cursor and others.",
+    "parts": [
+      "01"
+    ],
+    "outgrow": "you're chartering a production line that runs repeatedly, not scoping a single product build",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "working-backwards-pr-faq",
+    "name": "Working Backwards PR/FAQ",
+    "url": "https://www.workingbackwards.com/resources/working-backwards-pr-faq",
+    "credit": "Colin Bryar and Bill Carr (Amazon's PR/FAQ practice)",
+    "what": "Instructions and template for Amazon's PR/FAQ: write the press release and customer FAQ first, forcing you to name who it's for and what they get.",
+    "parts": [
+      "01"
+    ],
+    "outgrow": "you also need throughput, unit of output and acceptance thresholds pinned down for an ongoing line",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "shape-up-pitch",
+    "name": "Shape Up: Write the Pitch",
+    "url": "https://basecamp.com/shapeup/1.5-chapter-06",
+    "credit": "Ryan Singer / Basecamp (37signals)",
+    "what": "The five-part pitch: problem, appetite, solution, rabbit holes and no-gos. Appetite and no-gos are a ready-made way to set budget and out-of-scope.",
+    "parts": [
+      "01"
+    ],
+    "outgrow": "the scope has to hold across many runs and many agents, with a written owner and change process",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "mcp-fetch-server",
+    "name": "Fetch MCP server",
+    "url": "https://github.com/modelcontextprotocol/servers/tree/main/src/fetch",
+    "credit": "Model Context Protocol project (Anthropic and contributors)",
+    "what": "Reference MCP server that lets any agent fetch a URL and get it back as markdown, in chunks, with robots.txt respected by default.",
+    "parts": [
+      "02"
+    ],
+    "outgrow": "you need scheduled fetching, a source allowlist and stored provenance (URL, time, hash) for every input",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "markitdown",
+    "name": "MarkItDown",
+    "url": "https://github.com/microsoft/markitdown",
+    "credit": "Microsoft (AutoGen team)",
+    "what": "Converts PDF, Word, PowerPoint, Excel, HTML, images and more to markdown for LLMs. Python library, CLI and an MCP server.",
+    "parts": [
+      "02"
+    ],
+    "outgrow": "you need layout-faithful tables and figures from messy PDFs at volume, with per-file provenance",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "docling",
+    "name": "Docling",
+    "url": "https://github.com/docling-project/docling",
+    "credit": "IBM Research / Docling Project (LF AI & Data)",
+    "what": "Parses PDFs and office docs with layout, reading order, tables and OCR into markdown or JSON. Runs locally; has an MCP server.",
+    "parts": [
+      "02"
+    ],
+    "outgrow": "documents arrive continuously and you need a queue, retries and a record of which parser version produced each output",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "crawl4ai",
+    "name": "Crawl4AI",
+    "url": "https://github.com/unclecode/crawl4ai",
+    "credit": "UncleCode (Hossein Tohidi)",
+    "what": "Open-source async crawler that turns websites into clean, LLM-ready markdown, with JS rendering, deep crawl and structured extraction.",
+    "parts": [
+      "02"
+    ],
+    "outgrow": "you need a governed source list, change detection and provenance for every page across recurring runs",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "firecrawl",
+    "name": "Firecrawl",
+    "url": "https://github.com/firecrawl/firecrawl",
+    "credit": "Firecrawl (Mendable)",
+    "what": "Scrape, crawl, map and search the web into markdown or structured JSON via API, with a free tier, self-host option and official MCP server.",
+    "parts": [
+      "02"
+    ],
+    "outgrow": "you need your own allowlist, dedupe and source-of-record ledger rather than per-call scraping",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "github-issue-forms",
+    "name": "GitHub issue forms",
+    "url": "https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms",
+    "credit": "GitHub",
+    "what": "YAML templates that make every new issue a structured form with required fields, dropdowns and labels, so each request arrives as a usable work order.",
+    "parts": [
+      "03"
+    ],
+    "outgrow": "requests come from many channels (email, chat, forms) and need dedupe and triage before they reach a queue",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "github-mcp-server",
+    "name": "GitHub MCP Server",
+    "url": "https://github.com/github/github-mcp-server",
+    "credit": "GitHub",
+    "what": "Official MCP server so agents can list, read, create, label and comment on issues and PRs, letting an agent pull its next work order from a repo.",
+    "parts": [
+      "03"
+    ],
+    "outgrow": "you need priority rules, claim/lease on items and WIP limits across several agents",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "claude-code-action",
+    "name": "Claude Code GitHub Action",
+    "url": "https://github.com/anthropics/claude-code-action",
+    "credit": "Anthropic",
+    "what": "Mention @claude in an issue or PR (or trigger on labels) and Claude Code runs in GitHub Actions on that issue: a ready issue-to-agent bridge.",
+    "parts": [
+      "03",
+      "05"
+    ],
+    "outgrow": "you need triage, dedupe and budget gates before an issue is allowed to start an agent run",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "beads",
+    "name": "Beads",
+    "url": "https://github.com/gastownhall/beads",
+    "credit": "Steve Yegge",
+    "what": "A git-backed issue tracker built for coding agents: dependency-aware, with a `bd ready` command that tells an agent what work is unblocked next.",
+    "parts": [
+      "03"
+    ],
+    "outgrow": "work orders come from outside the repo and need intake, dedupe and human triage before they land",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "task-master",
+    "name": "Task Master",
+    "url": "https://github.com/eyaltoledano/claude-task-master",
+    "credit": "Eyal Toledano",
+    "what": "Parses a PRD into a dependency-ordered task list and serves the next task to Cursor, Claude Code and others via CLI or MCP.",
+    "parts": [
+      "03"
+    ],
+    "outgrow": "inputs aren't one PRD but a steady stream of requests needing triage and dedupe",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "spec-kit",
+    "name": "Spec Kit",
+    "url": "https://github.com/github/spec-kit",
+    "credit": "GitHub",
+    "what": "Spec-driven development toolkit: `specify` CLI and slash commands that take an agent from constitution to spec, plan and tasks before code.",
+    "parts": [
+      "04"
+    ],
+    "outgrow": "every unit of output needs the same acceptance checks and golden examples, enforced by a gate, not re-specced per feature",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "openspec",
+    "name": "OpenSpec",
+    "url": "https://github.com/Fission-AI/OpenSpec",
+    "credit": "Fission AI",
+    "what": "Lightweight spec-driven workflow: propose a change, agree the spec deltas with the agent, then implement and archive. Works across many coding agents.",
+    "parts": [
+      "04"
+    ],
+    "outgrow": "you need fixed, versioned acceptance criteria that a downstream quality gate tests automatically",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "superpowers-tdd",
+    "name": "Superpowers: test-driven-development skill",
+    "url": "https://github.com/obra/superpowers/tree/main/skills/test-driven-development",
+    "credit": "Jesse Vincent (obra)",
+    "what": "An agent skill that makes the agent write a failing test before any implementation code, so 'what good looks like' is executable first.",
+    "parts": [
+      "04"
+    ],
+    "outgrow": "the output isn't code, or you need golden examples and rubrics shared across stations",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "instructor",
+    "name": "Instructor",
+    "url": "https://github.com/567-labs/instructor",
+    "credit": "Jason Liu / 567 Labs",
+    "what": "Define the output as a Pydantic model and get validated, typed LLM responses with automatic retries; the schema is the blueprint.",
+    "parts": [
+      "04",
+      "06"
+    ],
+    "outgrow": "you need judged quality (tone, accuracy) beyond shape, with golden examples and a scored gate",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "gherkin",
+    "name": "Gherkin (Given/When/Then)",
+    "url": "https://cucumber.io/docs/gherkin/reference/",
+    "credit": "Cucumber (SmartBear and the Cucumber open-source team)",
+    "what": "Plain-language Given/When/Then format for acceptance criteria that people can read and Cucumber can run as tests.",
+    "parts": [
+      "04"
+    ],
+    "outgrow": "criteria must cover non-code outputs and be versioned with golden examples for every unit",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "wshobson-agents",
+    "name": "Claude Code Agents (wshobson/agents)",
+    "url": "https://github.com/wshobson/agents",
+    "credit": "Seth Hobson (wshobson)",
+    "what": "A large library of ready-made Claude Code subagent definitions and plugins, each a narrow specialist (reviewer, test writer, debugger) you can drop in as one station.",
+    "parts": [
+      "05"
+    ],
+    "outgrow": "your stations need to hand work to each other in a fixed order with a record of each run, not just be called ad hoc",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "simonw-llm",
+    "name": "LLM CLI",
+    "url": "https://github.com/simonw/llm",
+    "credit": "Simon Willison",
+    "what": "A command-line tool that runs one prompt against almost any model and logs every run to SQLite, so one step can be a shell command you rerun by itself.",
+    "parts": [
+      "05"
+    ],
+    "outgrow": "you have many steps that depend on each other and need retries, state and a shared ledger across the line",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "fabric",
+    "name": "Fabric",
+    "url": "https://github.com/danielmiessler/Fabric",
+    "credit": "Daniel Miessler",
+    "what": "A CLI plus a library of 'patterns', each a single-purpose prompt (summarize, extract wisdom, write a PR description) you pipe text through as one step.",
+    "parts": [
+      "05"
+    ],
+    "outgrow": "a pattern needs its own tools, checks and handoffs rather than one prompt in and one text out",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "litellm",
+    "name": "LiteLLM",
+    "url": "https://github.com/BerriAI/litellm",
+    "credit": "BerriAI",
+    "what": "A Python library and proxy that calls 100+ model providers through one OpenAI-style API, with fallbacks, budgets and per-key spend tracking.",
+    "parts": [
+      "06",
+      "12"
+    ],
+    "outgrow": "each station needs its own tools, skills and schemas managed together, not just a model behind one endpoint",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "mcp-reference-servers",
+    "name": "MCP reference servers",
+    "url": "https://github.com/modelcontextprotocol/servers",
+    "credit": "Model Context Protocol project (Anthropic and contributors)",
+    "what": "Official reference MCP servers (filesystem, git, fetch, memory and more) that give any MCP-capable agent a ready set of tools in its hands.",
+    "parts": [
+      "06"
+    ],
+    "outgrow": "you need a managed registry of many tools with per-station permissions, auth and audit, not a few servers in a config file",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "context7",
+    "name": "Context7",
+    "url": "https://github.com/upstash/context7",
+    "credit": "Upstash",
+    "what": "An MCP server that feeds coding agents up-to-date, version-specific library docs and examples, so workers stop coding against stale APIs.",
+    "parts": [
+      "06"
+    ],
+    "outgrow": "you need your own private docs, standards and examples served to every station, not just public library docs",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "anthropic-skills",
+    "name": "Anthropic Skills",
+    "url": "https://github.com/anthropics/skills",
+    "credit": "Anthropic",
+    "what": "Anthropic's public library of Agent Skills (docx, pdf, xlsx, skill-creator and more): folders of instructions and scripts an agent loads when a task needs them.",
+    "parts": [
+      "06"
+    ],
+    "outgrow": "you need a versioned skills library made for your own line, with tests showing each skill still works",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "temporal",
+    "name": "Temporal",
+    "url": "https://github.com/temporalio/temporal",
+    "credit": "Temporal Technologies",
+    "what": "A durable execution engine: workflows written as code survive crashes, retry failed steps and resume where they stopped, even days later.",
+    "parts": [
+      "07"
+    ],
+    "outgrow": "you also need routing between stations, budget caps and human gates designed as one foreman, not just durable code",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "inngest",
+    "name": "Inngest",
+    "url": "https://github.com/inngest/inngest",
+    "credit": "Inngest",
+    "what": "An event-driven durable workflow platform: write steps as functions and get retries, concurrency limits, throttling and scheduling without managing queues.",
+    "parts": [
+      "07"
+    ],
+    "outgrow": "the line needs routing across many teams' stations and policies beyond one app's background functions",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "langgraph",
+    "name": "LangGraph",
+    "url": "https://github.com/langchain-ai/langgraph",
+    "credit": "LangChain",
+    "what": "A library for building agent workflows as stateful graphs, with branching, loops, checkpoints and human-in-the-loop interrupts.",
+    "parts": [
+      "07"
+    ],
+    "outgrow": "graphs from many pipelines need shared scheduling, durable infrastructure and ops visibility beyond one process",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "hatchet",
+    "name": "Hatchet",
+    "url": "https://github.com/hatchet-dev/hatchet",
+    "credit": "Hatchet",
+    "what": "An open-source task queue and durable workflow runner on Postgres, with DAGs, retries, rate limits and fair concurrency for background and AI jobs.",
+    "parts": [
+      "07"
+    ],
+    "outgrow": "you need a full foreman that decides routing and priorities across lines, not just reliable task execution",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "promptfoo",
+    "name": "promptfoo",
+    "url": "https://github.com/promptfoo/promptfoo",
+    "credit": "promptfoo",
+    "what": "A CLI that runs prompt and agent test cases from a YAML file with assertions and LLM-as-judge grading, plus red-teaming. Runs in CI.",
+    "parts": [
+      "08",
+      "11"
+    ],
+    "outgrow": "every unit on a live line needs gating, scoring history and routing of failures to review, not just test suites",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "deepeval",
+    "name": "DeepEval",
+    "url": "https://github.com/confident-ai/deepeval",
+    "credit": "Confident AI",
+    "what": "A pytest-style Python framework for LLM evals, with ready metrics (faithfulness, hallucination, task completion, G-Eval) you assert on per output.",
+    "parts": [
+      "08",
+      "11"
+    ],
+    "outgrow": "you need gates at many stations with thresholds, a ledger of scores and a loop back into the line",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "inspect-ai",
+    "name": "Inspect",
+    "url": "https://github.com/UKGovernmentBEIS/inspect_ai",
+    "credit": "UK AI Security Institute",
+    "what": "An evaluation framework for models and agents: datasets, solvers and scorers (including model-graded), with sandboxed agent tasks and a log viewer.",
+    "parts": [
+      "08"
+    ],
+    "outgrow": "evaluation must run on every unit in production and block bad ones, not as batch benchmark runs",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "guardrails-ai",
+    "name": "Guardrails",
+    "url": "https://github.com/guardrails-ai/guardrails",
+    "credit": "Guardrails AI",
+    "what": "A library that wraps LLM calls with validators from a shared hub (PII, toxicity, format, competitor mentions), and re-asks or blocks outputs that fail.",
+    "parts": [
+      "08"
+    ],
+    "outgrow": "you need a whole gate with human review, sampling and escalation, not just inline validators on each call",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "argilla",
+    "name": "Argilla",
+    "url": "https://github.com/argilla-io/argilla",
+    "credit": "Argilla (Hugging Face)",
+    "what": "An open-source human review tool: queue model outputs for people to label, rate or correct, and export the feedback as datasets.",
+    "parts": [
+      "08"
+    ],
+    "outgrow": "human review must be wired into the line with SLAs, routing by risk and automatic re-runs on rejection",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "release-please",
+    "name": "release-please",
+    "url": "https://github.com/googleapis/release-please",
+    "credit": "Google (googleapis)",
+    "what": "Reads conventional commits and keeps a release PR open with the next version and changelog. Merging that PR is the release rule, and it tags and publishes.",
+    "parts": [
+      "09"
+    ],
+    "outgrow": "releases need staged rollouts, sign-off from several people, or a recall path across many services and channels",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "changesets",
+    "name": "Changesets",
+    "url": "https://github.com/changesets/changesets",
+    "credit": "Changesets maintainers",
+    "what": "Each change gets a small changeset file saying how far to bump the version. The CLI then versions, writes changelogs and publishes packages, monorepos included.",
+    "parts": [
+      "09"
+    ],
+    "outgrow": "what you ship isn't packages, or a release has to coordinate deploys, flags and notices together",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "goreleaser",
+    "name": "GoReleaser",
+    "url": "https://github.com/goreleaser/goreleaser",
+    "credit": "GoReleaser (Carlos Becker and contributors)",
+    "what": "One command builds binaries for every platform, then publishes them to GitHub releases, Homebrew, Docker registries and package managers, with changelogs and checksums.",
+    "parts": [
+      "09"
+    ],
+    "outgrow": "you ship more than binaries and need gated promotion between environments and rollback",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "unleash",
+    "name": "Unleash",
+    "url": "https://github.com/Unleash/unleash",
+    "credit": "Unleash",
+    "what": "Open-source feature flags. You can ship a unit dark, roll it out gradually, and switch it off without a redeploy, so every release has a recall path.",
+    "parts": [
+      "09"
+    ],
+    "outgrow": "the recall path also has to cover customer notices, data repair and audit across the whole line",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "postiz",
+    "name": "Postiz",
+    "url": "https://github.com/gitroomhq/postiz-app",
+    "credit": "Gitroom (Nevo David)",
+    "what": "Self-hostable social media scheduler that agents can drive. Finished content units go out to X, LinkedIn, Bluesky and other networks on a schedule.",
+    "parts": [
+      "09"
+    ],
+    "outgrow": "publishing needs approval routing, per-channel rules and a retraction policy for many brands",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "langfuse",
+    "name": "Langfuse",
+    "url": "https://github.com/langfuse/langfuse",
+    "credit": "Langfuse",
+    "what": "Open-source LLM tracing built on OpenTelemetry. It records every call and agent step with its cost, latency and scores; self-host it or use the cloud.",
+    "parts": [
+      "10"
+    ],
+    "outgrow": "the ledger must join LLM traces with business outcomes, non-LLM stations and per-unit margins",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "helicone",
+    "name": "Helicone",
+    "url": "https://github.com/Helicone/helicone",
+    "credit": "Helicone",
+    "what": "A one-line proxy that logs every LLM request with tokens, cost and latency, and adds a dashboard for each user or feature.",
+    "parts": [
+      "10"
+    ],
+    "outgrow": "you need run logs for whole production units across many stations, not just API calls",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "arize-phoenix",
+    "name": "Arize Phoenix",
+    "url": "https://github.com/Arize-ai/phoenix",
+    "credit": "Arize AI",
+    "what": "Open-source tracing and evaluation UI you can run locally. It shows each agent run as spans you can inspect and score.",
+    "parts": [
+      "10"
+    ],
+    "outgrow": "you need a long-term ledger with cost per unit and health dashboards shared across teams",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "openllmetry",
+    "name": "OpenLLMetry",
+    "url": "https://github.com/traceloop/openllmetry",
+    "credit": "Traceloop",
+    "what": "OpenTelemetry instrumentation for LLM SDKs and frameworks. It sends traces of every run to whatever backend you already use.",
+    "parts": [
+      "10"
+    ],
+    "outgrow": "you need the storage, dashboards and per-unit accounting as well as the instrumentation",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "sentry-mcp",
+    "name": "Sentry MCP",
+    "url": "https://github.com/getsentry/sentry-mcp",
+    "credit": "Sentry",
+    "what": "Remote MCP server and Claude Code plugin. A coding agent can pull production errors and traces and work on fixes directly.",
+    "parts": [
+      "11"
+    ],
+    "outgrow": "errors, user complaints and eval failures all need to feed one prioritised improvement queue",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "label-studio",
+    "name": "Label Studio",
+    "url": "https://github.com/HumanSignal/label-studio",
+    "credit": "HumanSignal",
+    "what": "Open-source annotation tool. People review and label model outputs in queues, and the results become eval datasets and training data.",
+    "parts": [
+      "11"
+    ],
+    "outgrow": "labelling has to be wired to tracing, sampling rules and automatic prompt or version comparison",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "formbricks",
+    "name": "Formbricks",
+    "url": "https://github.com/formbricks/formbricks",
+    "credit": "Formbricks",
+    "what": "Open-source in-app and link surveys for capturing feedback from users right after they get a unit.",
+    "parts": [
+      "11"
+    ],
+    "outgrow": "feedback has to be tied to the specific run that produced the unit and sent back into evals",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "destructive-command-guard",
+    "name": "destructive_command_guard (dcg)",
+    "url": "https://github.com/Dicklesworthstone/destructive_command_guard",
+    "credit": "Jeffrey Emanuel (Dicklesworthstone)",
+    "what": "A fast Rust hook that blocks destructive shell, git, database and cloud commands before Claude Code, Codex, Cursor and similar agents run them.",
+    "parts": [
+      "12"
+    ],
+    "outgrow": "you need permission policies per station, approval routing and an audit trail across agents",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "sandbox-runtime",
+    "name": "sandbox-runtime (srt)",
+    "url": "https://github.com/anthropics/sandbox-runtime",
+    "credit": "Anthropic",
+    "what": "OS-level sandbox, no container needed. It limits which files and network hosts any process can reach, including an agent or MCP server.",
+    "parts": [
+      "12"
+    ],
+    "outgrow": "agents need disposable full environments, per-run spend caps and central kill switches",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "e2b",
+    "name": "E2B",
+    "url": "https://github.com/e2b-dev/E2B",
+    "credit": "E2B",
+    "what": "Disposable cloud sandboxes for agent-run code, with an SDK. Risky actions happen in a throwaway VM, not on your machine.",
+    "parts": [
+      "12"
+    ],
+    "outgrow": "sandboxing must sit alongside budgets, approvals and policies for every station",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "container-use",
+    "name": "container-use",
+    "url": "https://github.com/dagger/container-use",
+    "credit": "Dagger",
+    "what": "An MCP server that gives each coding agent its own container and git branch, so you can review or throw away its work before it touches your tree.",
+    "parts": [
+      "12"
+    ],
+    "outgrow": "you need line-wide limits on spend, rate and permissions, not just isolation",
+    "added": "2026-12-14"
   }
 ]
