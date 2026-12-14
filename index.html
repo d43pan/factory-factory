@@ -190,7 +190,7 @@
       <pre><code>curl -fsSL https://raw.githubusercontent.com/iona-so/factory-factory/main/install.sh | sh</code></pre>
       <p>It installs into <code>~/.agents/skills</code> (the shared folder several agents read) and into the skills folder of each agent it finds: Claude Code, Codex, OpenCode. Add <code>--project</code> to install into the current repo instead. Any other agent: copy <a id="skill-folder" href="https://github.com/iona-so/factory-factory/tree/main/plugin/skills/factory-factory"><code>plugin/skills/factory-factory/</code></a> into its skills folder.</p>
       <p><b>Any MCP client</b> (Cursor, ChatGPT, Claude.ai connectors, and the rest): the catalog, hammers, tricks, the Hammer Test and the 13-part check, read-only, at <code>https://factoryfactory.dev/mcp</code>. Reading your own projects and agent history stays with the skill, on your machine.</p>
-      <pre><code>claude mcp add --transport http factory-factory https://factoryfactory.dev/mcp</code></pre>
+      <pre><code>claude mcp add --scope user --transport http factory-factory https://factoryfactory.dev/mcp</code></pre>
     </div>
   </div>
   <div class="builder">

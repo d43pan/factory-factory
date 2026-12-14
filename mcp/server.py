@@ -228,7 +228,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, b"ok\n", "text/plain")
         if r == "" and "text/event-stream" not in self.headers.get("Accept", ""):
             info = (f"Factory Factory MCP server (Streamable HTTP). POST JSON-RPC here.\n"
-                    f"Claude Code: claude mcp add --transport http factory-factory {SITE}/mcp\n"
+                    f"Claude Code: claude mcp add --scope user --transport http factory-factory {SITE}/mcp\n"
                     f"Tools: {', '.join(HANDLERS)}\nMore: {SITE}/#install\nMade by Iona, LLC (https://iona.so).\n").encode()
             return self.send(200, info, "text/plain; charset=utf-8")
         self.send(405, extra=[("Allow", "POST")])   # no server-initiated stream

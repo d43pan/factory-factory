@@ -54,7 +54,7 @@ Any MCP client can use the catalog without installing anything: `https://factory
 (Streamable HTTP, read-only, no sign-in).
 
 ```
-claude mcp add --transport http factory-factory https://factoryfactory.dev/mcp
+claude mcp add --scope user --transport http factory-factory https://factoryfactory.dev/mcp
 ```
 
 Tools: `list_patterns`, `get_pattern`, `get_blueprint`, `hammer_test`, `find_hammers`, `find_tricks`,
