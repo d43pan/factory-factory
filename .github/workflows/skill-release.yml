@@ -22,5 +22,5 @@ jobs:
         run: |
           gh release view skill-latest >/dev/null 2>&1 || \
             gh release create skill-latest --title "Factory Factory skill (latest)" \
-              --notes "The installable skill, rebuilt on every change to main. Claude.ai: Customize → Skills → Upload a skill. Claude Code: claude plugin marketplace add d43pan/factory-factory"
+              --notes "The installable skill, rebuilt on every change to main. Claude.ai: Customize → Skills → Upload a skill. Claude Code: claude plugin marketplace add iona-so/factory-factory"
           gh release upload skill-latest dist/factory-factory-skill.zip dist/tricks-of-the-trade-skill.zip --clobber

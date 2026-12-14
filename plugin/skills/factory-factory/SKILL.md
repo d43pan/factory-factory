@@ -131,9 +131,9 @@ and `python3 factory/foreman.py run --dry-run`.
 Say which files you wrote, the three things to watch in the first week (the gate's reject rate, cost per unit
 in the ledger, whether the feedback signal arrives), and link:
 - the catalog: https://factoryfactory.dev/
-- a field report, after a few weeks of running: https://github.com/d43pan/factory-factory/issues/new?template=field-report.yml
+- a field report, after a few weeks of running: https://github.com/iona-so/factory-factory/issues/new?template=field-report.yml
 - if the factory or a source you found is new to the catalog:
-  https://github.com/d43pan/factory-factory/issues/new?template=suggest-link.yml
+  https://github.com/iona-so/factory-factory/issues/new?template=suggest-link.yml
 
 ## Audit mode
 

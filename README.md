@@ -20,13 +20,13 @@ runs the Hammer Test, designs the factory in 13 parts from the nearest pattern, 
 skeleton (foreman, station stubs, quality gate, ledger, budget caps, STOP-file kill switch).
 
 ```
-/plugin install factory-factory --marketplace d43pan/factory-factory
+/plugin install factory-factory --marketplace iona-so/factory-factory
 ```
 
 Codex, OpenCode and any agent that reads `~/.agents/skills` (all of them found on the machine, in one go):
 
 ```
-curl -fsSL https://raw.githubusercontent.com/d43pan/factory-factory/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/iona-so/factory-factory/main/install.sh | sh
 ```
 
 `--project` installs into the current repo's `.agents/skills` and `.claude/skills` instead; `--only codex,opencode`
@@ -37,9 +37,9 @@ It works on one project, several, or everything: `scripts/harvest.py` reads git 
 agent session histories (Claude Code, Codex, OpenCode; Gemini CLI, Aider and shell best-effort), locally and
 read-only, and the skill turns the recurring work into a factory and looks up how others do the same thing.
 
-Older Claude Code: `claude plugin marketplace add d43pan/factory-factory`, then
+Older Claude Code: `claude plugin marketplace add iona-so/factory-factory`, then
 `claude plugin install factory-factory@factory-factory`. Claude.ai: upload
-[factory-factory-skill.zip](https://github.com/d43pan/factory-factory/releases/download/skill-latest/factory-factory-skill.zip)
+[factory-factory-skill.zip](https://github.com/iona-so/factory-factory/releases/download/skill-latest/factory-factory-skill.zip)
 under Customize → Skills. Other agents: copy `plugin/skills/factory-factory/` into your skills folder.
 
 The skill carries its own copy of the catalog; `python3 scripts/build_skill.py` refreshes it from the last

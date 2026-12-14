@@ -1,7 +1,7 @@
 #!/bin/sh
 # Install the Factory Factory skills (factory-factory and tricks-of-the-trade) for every agent harness found on this machine.
 #
-#   curl -fsSL https://raw.githubusercontent.com/d43pan/factory-factory/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/iona-so/factory-factory/main/install.sh | sh
 #   sh install.sh --only claude,codex      # just these
 #   sh install.sh --project                # into ./.agents/skills and ./.claude/skills of this repo
 #   sh install.sh --from ./plugin/skills/factory-factory   # from a local checkout instead of the release
@@ -13,10 +13,10 @@
 #   ~/.codex/skills/         Codex CLI
 #   ~/.config/opencode/skills/  OpenCode
 # Any other client that reads ~/.agents/skills (or its own skills folder: copy the folder there) works too.
-# Claude Code users can instead: /plugin install factory-factory --marketplace d43pan/factory-factory
+# Claude Code users can instead: /plugin install factory-factory --marketplace iona-so/factory-factory
 set -eu
 
-RELEASE="https://github.com/d43pan/factory-factory/releases/download/skill-latest"
+RELEASE="https://github.com/iona-so/factory-factory/releases/download/skill-latest"
 NAMES="factory-factory tricks-of-the-trade"
 ONLY=""; PROJECT=0; FROM=""; UNINSTALL=0
 while [ $# -gt 0 ]; do

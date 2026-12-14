@@ -25,7 +25,7 @@
 </script>
 <noscript><link rel="stylesheet" href="styles.css"></noscript>
 <!-- Set to "owner/repo" once the GitHub repo exists; contribution links stay hidden until then. -->
-<meta name="ff-repo" content="d43pan/factory-factory">
+<meta name="ff-repo" content="iona-so/factory-factory">
 </head>
 <body>
 <header class="masthead">
@@ -118,7 +118,7 @@
     <span id="look-label">Page design</span>
     <button type="button" data-look="before">Original</button>
     <button type="button" data-look="after">After the design hammer</button>
-    <p>One redesign of one page passes no Hammer Test, so this was a hammer, not a factory: Anthropic's <a href="https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design">frontend-design skill</a>, used once. Switch to compare; <a href="https://github.com/d43pan/factory-factory/blob/main/DESIGN.md">the design notes</a> say what changed and why.</p>
+    <p>One redesign of one page passes no Hammer Test, so this was a hammer, not a factory: Anthropic's <a href="https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design">frontend-design skill</a>, used once. Switch to compare; <a href="https://github.com/iona-so/factory-factory/blob/main/DESIGN.md">the design notes</a> say what changed and why.</p>
   </div>
   <p class="cta">Think a part is missing, or one of the 12 is wrong? <a data-gh="issues/new" href="#contribute">Say so</a>. The blueprint changes when field reports show it should.</p>
 </section>
@@ -182,13 +182,13 @@
     </div>
     <div class="install-steps">
       <p><b>Claude Code</b></p>
-      <pre><code>/plugin install factory-factory --marketplace d43pan/factory-factory</code></pre>
-      <p>On an older Claude Code: <code>claude plugin marketplace add d43pan/factory-factory</code>, then <code>claude plugin install factory-factory@factory-factory</code>.</p>
+      <pre><code>/plugin install factory-factory --marketplace iona-so/factory-factory</code></pre>
+      <p>On an older Claude Code: <code>claude plugin marketplace add iona-so/factory-factory</code>, then <code>claude plugin install factory-factory@factory-factory</code>.</p>
       <p>Then, in your project: <code>/factory-factory turn our weekly release notes into a factory</code></p>
-      <p><b>Claude.ai</b>: download <a id="skill-zip" href="https://github.com/d43pan/factory-factory/releases/download/skill-latest/factory-factory-skill.zip">factory-factory-skill.zip</a>, then <em>Customize → Skills → Upload a skill</em>.</p>
+      <p><b>Claude.ai</b>: download <a id="skill-zip" href="https://github.com/iona-so/factory-factory/releases/download/skill-latest/factory-factory-skill.zip">factory-factory-skill.zip</a>, then <em>Customize → Skills → Upload a skill</em>.</p>
       <p><b>Codex, OpenCode, and every other agent on this machine</b>, in one go:</p>
-      <pre><code>curl -fsSL https://raw.githubusercontent.com/d43pan/factory-factory/main/install.sh | sh</code></pre>
-      <p>It installs into <code>~/.agents/skills</code> (the shared folder several agents read) and into the skills folder of each agent it finds: Claude Code, Codex, OpenCode. Add <code>--project</code> to install into the current repo instead. Any other agent: copy <a id="skill-folder" href="https://github.com/d43pan/factory-factory/tree/main/plugin/skills/factory-factory"><code>plugin/skills/factory-factory/</code></a> into its skills folder.</p>
+      <pre><code>curl -fsSL https://raw.githubusercontent.com/iona-so/factory-factory/main/install.sh | sh</code></pre>
+      <p>It installs into <code>~/.agents/skills</code> (the shared folder several agents read) and into the skills folder of each agent it finds: Claude Code, Codex, OpenCode. Add <code>--project</code> to install into the current repo instead. Any other agent: copy <a id="skill-folder" href="https://github.com/iona-so/factory-factory/tree/main/plugin/skills/factory-factory"><code>plugin/skills/factory-factory/</code></a> into its skills folder.</p>
       <p><b>Any MCP client</b> (Cursor, ChatGPT, Claude.ai connectors, and the rest): the catalog, hammers, tricks, the Hammer Test and the 13-part check, read-only, at <code>https://factoryfactory.dev/mcp</code>. Reading your own projects and agent history stays with the skill, on your machine.</p>
       <pre><code>claude mcp add --transport http factory-factory https://factoryfactory.dev/mcp</code></pre>
     </div>

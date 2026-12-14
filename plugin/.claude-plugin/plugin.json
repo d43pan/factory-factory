@@ -8,7 +8,7 @@
     "url": "https://iona.so"
   },
   "homepage": "https://factoryfactory.dev/",
-  "repository": "https://github.com/d43pan/factory-factory",
+  "repository": "https://github.com/iona-so/factory-factory",
   "license": "MIT",
   "icon": ".claude-plugin/icon.png"
 }

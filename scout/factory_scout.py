@@ -34,7 +34,7 @@ DB = DATA / "candidates.jsonl"
 CONFIG = json.loads((HERE / "config.json").read_text())
 if (HERE / "config.local.json").exists():  # machine-specific settings, not in git
     CONFIG.update(json.loads((HERE / "config.local.json").read_text()))
-UA = "factory-scout/0.1 (+https://github.com/d43pan/factory-factory)"
+UA = "factory-scout/0.1 (+https://github.com/iona-so/factory-factory)"
 PARTS = ["00 Hammer Test", "01 Charter", "02 Raw Materials", "03 Intake", "04 Blueprint", "05 Stations",
          "06 Tooling", "07 Foreman", "08 Quality Gate", "09 Shipping Dock", "10 Ledger", "11 Feedback Loop",
          "12 Governor"]
@@ -90,7 +90,7 @@ def src_github(days: int, notes: list) -> list[dict]:
             items = []
         for it in items:
             full = it["full_name"]
-            if full in seen or full.lower() == "d43pan/factory-factory":
+            if full in seen or full.lower() in ("iona-so/factory-factory", "d43pan/factory-factory"):
                 continue
             seen.add(full)
             out.append({"source": "github", "url": it["html_url"], "title": full,
@@ -109,7 +109,7 @@ def src_github(days: int, notes: list) -> list[dict]:
             continue
         for it in json.loads(res.stdout).get("items", []):
             full = it["full_name"]
-            if full in seen or full.lower() == "d43pan/factory-factory":
+            if full in seen or full.lower() in ("iona-so/factory-factory", "d43pan/factory-factory"):
                 continue
             seen.add(full)
             out.append({"source": "github", "url": it["html_url"], "title": full,
@@ -281,7 +281,7 @@ def item_from_url(u: str, note: str, by: str, own: bool) -> dict:
 
 def src_suggestions(days: int, notes: list) -> list[dict]:
     """Links people suggested through the site's "Suggest a factory link" issue form."""
-    repo = CONFIG.get("site_repo", "d43pan/factory-factory")
+    repo = CONFIG.get("site_repo", "iona-so/factory-factory")
     r = subprocess.run(["gh", "issue", "list", "-R", repo, "--label", "suggested-link", "--state", "open",
                         "--limit", "50", "--json", "number,body,author,url"], capture_output=True, text=True, timeout=60)
     if r.returncode != 0:
