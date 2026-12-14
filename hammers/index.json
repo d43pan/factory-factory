@@ -206,5 +206,57 @@
     "outgrow": "when the redesign is one ticket among many and you need the full intake-to-reviewed-PR line with gates, ledger and governor.",
     "added": "2026-12-12",
     "via": "scout"
+  },
+  {
+    "slug": "power-platform-orphan-tools",
+    "name": "Power Platform admin center: Advisor and Inventory",
+    "url": "https://learn.microsoft.com/power-platform/admin/power-platform-advisor",
+    "credit": "Microsoft",
+    "what": "Built-in lists of apps, flows and agents with no valid owner or no use in 60 days, with reassignment in the admin center. The cheapest place to start if your orphans live in Power Platform.",
+    "instead_of": [
+      "orphanware-adoption-factory"
+    ],
+    "outgrow": "your orphans span several platforms, or you need to know what each one does and who depends on it before you reassign it.",
+    "added": "2026-12-14",
+    "via": "manual"
+  },
+  {
+    "slug": "orphan-flow-script",
+    "name": "Microsoft's orphaned-flow guide and PowerShell loop",
+    "url": "https://learn.microsoft.com/en-us/troubleshoot/power-platform/power-automate/flow-management/manage-orphan-flow-when-owner-leaves-org",
+    "credit": "Microsoft",
+    "what": "Finds every flow whose owner left and reassigns it, with the steps to rewire the connections that were tied to that person's account.",
+    "instead_of": [
+      "orphanware-adoption-factory"
+    ],
+    "outgrow": "leavers are a weekly event and you need managers asked, deadlines tracked and retirements you can undo.",
+    "added": "2026-12-14",
+    "via": "manual"
+  },
+  {
+    "slug": "zapier-member-transfer",
+    "name": "Zapier: transfer Zaps when removing a member",
+    "url": "https://help.zapier.com/hc/en-us/articles/8496281082253-Remove-members-from-your-Team-or-Company-account",
+    "credit": "Zapier",
+    "what": "When someone leaves, move their Zaps and app connections to another member as part of removing them, so nothing is left ownerless.",
+    "instead_of": [
+      "orphanware-adoption-factory"
+    ],
+    "outgrow": "you run automations on more than one platform, or nobody remembered to do it before the account was removed.",
+    "added": "2026-12-14",
+    "via": "manual"
+  },
+  {
+    "slug": "backstage-catalog",
+    "name": "Backstage software catalog",
+    "url": "https://backstage.io/docs/features/software-catalog/descriptor-format",
+    "credit": "Backstage (Spotify, CNCF)",
+    "what": "A catalog where every entity must name an owner, so new tools can't be registered ownerless and orphans show up when a team disappears.",
+    "instead_of": [
+      "orphanware-adoption-factory"
+    ],
+    "outgrow": "the orphans were never in the catalog to begin with, which is most shadow IT and AI-built tools.",
+    "added": "2026-12-14",
+    "via": "manual"
   }
 ]
