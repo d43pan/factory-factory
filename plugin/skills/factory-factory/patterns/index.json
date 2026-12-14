@@ -82,6 +82,15 @@
     "based_on": "factory-factory"
   },
   {
+    "slug": "company-factory",
+    "title": "Company Factory",
+    "kind": "Staff",
+    "blurb": "A goal goes in; a small staff of agent roles comes out, each with one number to move, a budget and a firing rule, hired only with approval and reviewed weekly.",
+    "author": "Factory Factory",
+    "status": "draft",
+    "based_on": "factory-factory"
+  },
+  {
     "slug": "gap-analysis-factory",
     "title": "Gap Analysis Factory",
     "kind": "Compare",
