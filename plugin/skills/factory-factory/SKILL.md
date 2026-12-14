@@ -3,6 +3,8 @@ name: factory-factory
 description: Turn work someone keeps repeating into a "factory" (a repeatable production line, often with AI agents at some stations), from one project, several, or everything they've done. Use when the user wants to find the recurring parts of their work and turn them into a factory; asks "look at everything I've done", "what do I keep doing", "turn this into a factory/pipeline", "is this worth automating"; wants to see how others do the same work so they can learn from or copy it; wants a software, content, research or eval factory; or wants to audit an existing pipeline for missing parts (quality gate, ledger, feedback loop, budget cap, kill switch). Reads git history and, with permission, the user's agent session histories (Claude Code, Codex, OpenCode, Gemini CLI, Aider, shell), runs the Hammer Test honestly, researches how others do it, designs the factory in 13 parts from the nearest catalog pattern, and can scaffold a runnable skeleton.
 license: MIT (skill) / CC BY 4.0 (patterns)
 compatibility: Any agent that can read files and run python3 (stdlib only). Web search and the gh CLI are used if present.
+metadata:
+  author: Iona, LLC
 ---
 
 # Factory Factory

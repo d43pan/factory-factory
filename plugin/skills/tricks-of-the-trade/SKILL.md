@@ -3,6 +3,8 @@ name: tricks-of-the-trade
 description: Sometimes you already have the right tool and just need a tip. Use when an agent's result was timid or underwhelming and the fix is a better prompt, not a new tool or pipeline - "it only made small changes", "make this faster/cheaper/better", "it says there's nothing left to improve", "how should I prompt this", "get more out of this agent". Picks a matching trick from the Factory Factory tricks list (for example the phantom 10x, or handing over the problem instead of the task), rewrites the user's prompt with it, adds a guard for what can go wrong, and credits whoever came up with it.
 license: MIT (skill) / CC BY 4.0 (tricks)
 compatibility: Any agent that can read files. Fetches the latest list from factoryfactory.dev when the web is reachable.
+metadata:
+  author: Iona, LLC
 ---
 
 # Tricks of the trade

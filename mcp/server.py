@@ -168,7 +168,7 @@ def rpc(msg):
         want = params.get("protocolVersion")
         return ok({"protocolVersion": want if want in PROTOCOLS else PROTOCOLS[0],
                    "capabilities": {"tools": {"listChanged": False}},
-                   "serverInfo": {"name": "factory-factory", "title": "Factory Factory", "version": VERSION, "websiteUrl": SITE},
+                   "serverInfo": {"name": "factory-factory", "title": "Factory Factory by Iona, LLC", "version": VERSION, "websiteUrl": SITE},
                    "instructions": INSTRUCTIONS})
     if method == "ping":
         return ok({})
@@ -224,7 +224,7 @@ class Handler(BaseHTTPRequestHandler):
         if r == "" and "text/event-stream" not in self.headers.get("Accept", ""):
             info = (f"Factory Factory MCP server (Streamable HTTP). POST JSON-RPC here.\n"
                     f"Claude Code: claude mcp add --transport http factory-factory {SITE}/mcp\n"
-                    f"Tools: {', '.join(HANDLERS)}\nMore: {SITE}/#install\n").encode()
+                    f"Tools: {', '.join(HANDLERS)}\nMore: {SITE}/#install\nMade by Iona, LLC (https://iona.so).\n").encode()
             return self.send(200, info, "text/plain; charset=utf-8")
         self.send(405, extra=[("Allow", "POST")])   # no server-initiated stream
 

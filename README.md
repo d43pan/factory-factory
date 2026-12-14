@@ -1,7 +1,7 @@
 # Factory Factory
 
 Blueprints, in markdown, for building the thing that builds the thing. Inspired by Benji Smith's
-"Why I Hate Frameworks" (the hammer factory factory, 2005).
+"Why I Hate Frameworks" (the hammer factory factory, 2005). Made by [Iona, LLC](https://iona.so).
 
 - `patterns/*.md`: one file per factory pattern. All use the same numbered sections, `## 00 · The Hammer Test`
   through `## 12 · Governor`, so they can be compared, forked and parsed. `patterns/factory-factory.md` is the

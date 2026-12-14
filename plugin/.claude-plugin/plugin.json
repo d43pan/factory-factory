@@ -4,7 +4,8 @@
   "description": "Turn work you keep repeating into a factory. It looks at your project, runs the Hammer Test (sometimes the answer is: just buy a hammer), designs the line in 13 parts from the nearest catalog pattern, and scaffolds a runnable skeleton with a ledger, a quality gate, budget caps and a kill switch.",
   "version": "0.3.0",
   "author": {
-    "name": "Factory Factory"
+    "name": "Iona, LLC",
+    "url": "https://iona.so"
   },
   "homepage": "https://factoryfactory.dev/",
   "repository": "https://github.com/d43pan/factory-factory",
