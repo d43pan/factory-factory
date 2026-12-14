@@ -144,6 +144,18 @@
     "credit": "hwchase17"
   },
   {
+    "slug": "orphanware-adoption-factory",
+    "title": "Orphanware Adoption Factory",
+    "kind": "Operate",
+    "blurb": "Gives every tool still running after its owner left a home: adopted by a named person, given an expiry date, or retired so you can undo it.",
+    "author": "Factory Factory",
+    "status": "draft",
+    "based_on": "post-launch-factory",
+    "source": "https://joereis.substack.com/p/the-coming-orphanware-epidemic",
+    "credit": "Joe Reis",
+    "original": "https://www.linkedin.com/posts/spanini_the-coming-orphanware-epidemic-activity-7537944146771320832-kjYm"
+  },
+  {
     "slug": "hammer-factory",
     "title": "Hammer Factory",
     "kind": "Warning",
