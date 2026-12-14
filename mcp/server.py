@@ -18,7 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(os.environ.get("DATA_DIR") or Path(__file__).resolve().parent.parent)
-VERSION = "0.3.2"
+VERSION = "0.3.3"
 PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"]
 MAX_BODY = 512 * 1024
 SITE = "https://factoryfactory.dev"
